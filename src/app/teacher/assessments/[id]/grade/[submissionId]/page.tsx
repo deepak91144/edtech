@@ -46,16 +46,28 @@ export default function GradeSubmission() {
                         // Fallback auto-grading for legacy submissions
                         let marks = 0;
                         if (question.type === 'multiple_choice') {
+                            // Array comparison (order independent, unique values, string normalization)
                             const studentAns = Array.isArray(answer.answer) ? answer.answer : [answer.answer];
                             const correctAns = Array.isArray(question.correctAnswer) ? question.correctAnswer : [question.correctAnswer];
 
-                            if (studentAns.length === correctAns.length &&
-                                studentAns.every((val: string) => correctAns.includes(val))) {
+                            const studentAnsSet = new Set(studentAns.map((v: any) => String(v)));
+                            const correctAnsSet = new Set(correctAns.map((v: any) => String(v)));
+
+                            if (studentAnsSet.size === correctAnsSet.size &&
+                                [...studentAnsSet].every(val => correctAnsSet.has(val))) {
                                 marks = question.points;
+                            } else {
+                                marks = 0;
                             }
                         } else if (question.type !== 'descriptive') {
-                            if (JSON.stringify(answer.answer) === JSON.stringify(question.correctAnswer)) {
+                            // Simple equality check with string normalization
+                            const studentAns = String(answer.answer);
+                            const correctAns = String(question.correctAnswer);
+
+                            if (studentAns === correctAns) {
                                 marks = question.points;
+                            } else {
+                                marks = 0;
                             }
                         }
                         initialGrades[question._id] = marks;
@@ -133,15 +145,44 @@ export default function GradeSubmission() {
             <div className="space-y-6">
                 {assessment.questions.map((question: any, index: number) => {
                     const answer = submission?.answers.find((a: any) => a.questionId === question._id);
-                    const isCorrect = JSON.stringify(answer?.answer) === JSON.stringify(question.correctAnswer);
+                    // Robust correctness check matching backend logic
+                    let isCorrect = false;
+                    if (question.type === 'multiple_choice') {
+                        const studentAns = Array.isArray(answer?.answer) ? answer.answer : (answer?.answer ? [answer.answer] : []);
+                        const correctAns = Array.isArray(question.correctAnswer) ? question.correctAnswer : [question.correctAnswer];
+                        const studentAnsSet = new Set(studentAns.map((v: any) => String(v)));
+                        const correctAnsSet = new Set(correctAns.map((v: any) => String(v)));
+                        isCorrect = studentAnsSet.size === correctAnsSet.size && [...studentAnsSet].every(val => correctAnsSet.has(val));
+                    } else if (question.type !== 'descriptive') {
+                        isCorrect = String(answer?.answer) === String(question.correctAnswer);
+                    }
 
                     return (
-                        <div key={question._id} className="bg-white p-6 rounded-xl shadow-sm border border-gray-100">
-                            <div className="flex justify-between items-start mb-4">
-                                <h3 className="text-lg font-medium text-gray-900">
-                                    <span className="text-gray-500 mr-2">{index + 1}.</span>
-                                    {question.text}
-                                </h3>
+                        <div key={question._id} className={`bg-white p-6 rounded-xl shadow-sm border ${isCorrect ? 'border-green-200' : question.type === 'descriptive' ? 'border-gray-200' : 'border-red-200'}`}>
+                            <div className="flex justify-between items-start mb-6">
+                                <div className="flex items-start gap-4">
+                                    <span className="bg-indigo-600 text-white w-8 h-8 rounded-lg flex items-center justify-center font-bold text-sm shadow-indigo-200 shadow-md flex-shrink-0">
+                                        {index + 1}
+                                    </span>
+                                    <div>
+                                        <h3 className="text-lg font-semibold text-gray-900 leading-tight">{question.text}</h3>
+                                        {question.type !== 'descriptive' && (
+                                            <span className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-medium mt-2 border ${isCorrect ? 'bg-green-50 text-green-700 border-green-200' : 'bg-red-50 text-red-700 border-red-200'}`}>
+                                                {isCorrect ? (
+                                                    <>
+                                                        <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" /></svg>
+                                                        Correct
+                                                    </>
+                                                ) : (
+                                                    <>
+                                                        <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" /></svg>
+                                                        Incorrect
+                                                    </>
+                                                )}
+                                            </span>
+                                        )}
+                                    </div>
+                                </div>
                                 <div className="flex items-center gap-3">
                                     <span className="text-sm text-gray-500">Marks:</span>
                                     <input
@@ -150,35 +191,114 @@ export default function GradeSubmission() {
                                         onChange={(e) => handleGradeChange(question._id, Number(e.target.value))}
                                         max={question.points}
                                         min={0}
-                                        className="w-20 rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 text-right font-medium"
+                                        disabled={question.type !== 'descriptive'}
+                                        className="w-20 rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 text-right font-medium disabled:bg-gray-100 disabled:text-gray-500"
                                     />
                                     <span className="text-gray-400">/ {question.points}</span>
                                 </div>
                             </div>
 
-                            <div className="space-y-4">
-                                <div className="p-4 bg-gray-50 rounded-lg">
-                                    <p className="text-sm font-medium text-gray-500 mb-1">Student Answer:</p>
-                                    <p className="text-gray-900">
-                                        {Array.isArray(answer?.answer)
-                                            ? answer.answer.join(', ')
-                                            : answer?.answer || 'No answer'}
-                                    </p>
-                                </div>
-
-                                {question.type !== 'descriptive' ? (
-                                    <div className={`p-4 rounded-lg ${isCorrect ? 'bg-green-50 border border-green-100' : 'bg-red-50 border border-red-100'}`}>
-                                        <p className={`text-sm font-medium mb-1 ${isCorrect ? 'text-green-700' : 'text-red-700'}`}>
-                                            {isCorrect ? 'Correct' : 'Incorrect'}
-                                        </p>
-                                        <p className="text-sm text-gray-600">
-                                            Correct Answer: {Array.isArray(question.correctAnswer) ? question.correctAnswer.join(', ') : question.correctAnswer}
-                                        </p>
+                            <div className="space-y-4 pl-12">
+                                {/* Descriptive Question */}
+                                {question.type === 'descriptive' && (
+                                    <div className="p-4 bg-gray-50 rounded-xl border border-gray-200">
+                                        <p className="text-sm font-medium text-gray-500 mb-2">Student Answer:</p>
+                                        <p className="text-gray-900 whitespace-pre-wrap">{answer?.answer || 'No answer provided'}</p>
                                     </div>
-                                ) : (
-                                    <div className="p-4 bg-yellow-50 border border-yellow-100 rounded-lg">
-                                        <p className="text-sm font-medium text-yellow-800 mb-1">Descriptive Answer</p>
-                                        <p className="text-sm text-gray-600">Review the answer and assign marks above.</p>
+                                )}
+
+                                {/* Single Choice Question */}
+                                {question.type === 'single_choice' && (
+                                    <div className="grid gap-3">
+                                        {question.options.map((opt: string) => {
+                                            const isSelected = answer?.answer === opt;
+                                            const isCorrectOption = question.correctAnswer === opt;
+                                            return (
+                                                <div key={opt} className={`relative flex items-center p-4 rounded-xl border-2 transition-all duration-200
+                                                    ${isSelected
+                                                        ? (isCorrect ? 'border-green-500 bg-green-50' : 'border-red-500 bg-red-50')
+                                                        : (isCorrectOption ? 'border-green-500 bg-green-50' : 'border-gray-100 bg-white')
+                                                    }
+                                                `}>
+                                                    <div className={`w-5 h-5 rounded-full border-2 flex items-center justify-center mr-3
+                                                        ${isSelected
+                                                            ? (isCorrect ? 'border-green-600' : 'border-red-600')
+                                                            : (isCorrectOption ? 'border-green-600' : 'border-gray-300')
+                                                        }
+                                                    `}>
+                                                        {isSelected && <div className={`w-2.5 h-2.5 rounded-full ${isCorrect ? 'bg-green-600' : 'bg-red-600'}`} />}
+                                                    </div>
+                                                    <span className={`font-medium ${isSelected ? (isCorrect ? 'text-green-900' : 'text-red-900') : (isCorrectOption ? 'text-green-900' : 'text-gray-700')}`}>
+                                                        {opt}
+                                                    </span>
+                                                    {isCorrectOption && !isSelected && (
+                                                        <span className="ml-auto text-xs font-medium text-green-600 bg-green-100 px-2 py-1 rounded-full">Correct Answer</span>
+                                                    )}
+                                                    {isSelected && !isCorrect && (
+                                                        <span className="ml-auto text-xs font-medium text-red-600 bg-red-100 px-2 py-1 rounded-full">Your Answer</span>
+                                                    )}
+                                                </div>
+                                            );
+                                        })}
+                                    </div>
+                                )}
+
+                                {/* Multiple Choice Question */}
+                                {question.type === 'multiple_choice' && (
+                                    <div className="grid gap-3">
+                                        {question.options.map((opt: string) => {
+                                            const isSelected = (answer?.answer || []).includes(opt);
+                                            const isCorrectOption = (question.correctAnswer || []).includes(opt);
+                                            return (
+                                                <div key={opt} className={`relative flex items-center p-4 rounded-xl border-2 transition-all duration-200
+                                                    ${isSelected
+                                                        ? (isCorrectOption ? 'border-green-500 bg-green-50' : 'border-red-500 bg-red-50')
+                                                        : (isCorrectOption ? 'border-green-500 bg-green-50' : 'border-gray-100 bg-white')
+                                                    }
+                                                `}>
+                                                    <div className={`w-5 h-5 rounded-md border-2 flex items-center justify-center mr-3
+                                                        ${isSelected
+                                                            ? (isCorrectOption ? 'border-green-600 bg-green-600' : 'border-red-600 bg-red-600')
+                                                            : (isCorrectOption ? 'border-green-600' : 'border-gray-300')
+                                                        }
+                                                    `}>
+                                                        {isSelected && (
+                                                            <svg className="w-3 h-3 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={3} d="M5 13l4 4L19 7" />
+                                                            </svg>
+                                                        )}
+                                                    </div>
+                                                    <span className={`font-medium ${isSelected ? (isCorrectOption ? 'text-green-900' : 'text-red-900') : (isCorrectOption ? 'text-green-900' : 'text-gray-700')}`}>
+                                                        {opt}
+                                                    </span>
+                                                </div>
+                                            );
+                                        })}
+                                    </div>
+                                )}
+
+                                {/* True/False Question */}
+                                {question.type === 'true_false' && (
+                                    <div className="flex gap-4">
+                                        {['True', 'False'].map((opt) => {
+                                            const isSelected = answer?.answer === opt;
+                                            const isCorrectOption = question.correctAnswer === opt;
+                                            return (
+                                                <div key={opt} className={`flex-1 flex items-center justify-center gap-3 p-4 rounded-xl border-2 transition-all duration-200
+                                                    ${isSelected
+                                                        ? (isCorrect ? 'border-green-500 bg-green-50 text-green-900' : 'border-red-500 bg-red-50 text-red-900')
+                                                        : (isCorrectOption ? 'border-green-500 bg-green-50 text-green-900' : 'border-gray-100 bg-white text-gray-600')
+                                                    }
+                                                `}>
+                                                    <span className="text-lg font-bold">{opt}</span>
+                                                    {isSelected && (
+                                                        <svg className={`w-6 h-6 ${isCorrect ? 'text-green-600' : 'text-red-600'}`} fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d={isCorrect ? "M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" : "M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z"} />
+                                                        </svg>
+                                                    )}
+                                                </div>
+                                            );
+                                        })}
                                     </div>
                                 )}
                             </div>

@@ -85,6 +85,20 @@ export default function TakeAssessment() {
         );
     }
 
+    const getQuestionGrade = (questionId: string, points: number, type: string) => {
+        if (!submissionData || submissionData.status !== 'graded') return null;
+        const answer = submissionData.answers.find((a: any) => a.questionId === questionId);
+        if (!answer || typeof answer.marks !== 'number') return null;
+
+        if (type === 'descriptive') {
+            return { status: 'graded', label: 'Graded', color: 'text-blue-600 bg-blue-50 border-blue-200', marks: answer.marks };
+        }
+
+        if (answer.marks === points) return { status: 'correct', label: 'Correct', color: 'text-green-600 bg-green-50 border-green-200', marks: answer.marks };
+        if (answer.marks === 0) return { status: 'incorrect', label: 'Incorrect', color: 'text-red-600 bg-red-50 border-red-200', marks: answer.marks };
+        return { status: 'partial', label: 'Partially Correct', color: 'text-orange-600 bg-orange-50 border-orange-200', marks: answer.marks };
+    };
+
     return (
         <div className="max-w-3xl mx-auto space-y-8 pb-20">
             <div className="bg-white p-8 rounded-xl shadow-sm border border-gray-100">
@@ -113,93 +127,182 @@ export default function TakeAssessment() {
             </div>
 
             <div className="space-y-6">
-                {assessment.questions.map((question: any, index: number) => (
-                    <div key={question._id} className="bg-white p-6 rounded-xl shadow-sm border border-gray-100">
-                        <div className="flex items-start gap-4 mb-4">
-                            <span className="bg-indigo-50 text-indigo-600 w-8 h-8 rounded-full flex items-center justify-center font-bold flex-shrink-0">
-                                {index + 1}
-                            </span>
-                            <div className="flex-1">
-                                <h3 className="text-lg font-medium text-gray-900 mb-1">{question.text}</h3>
-                                <p className="text-xs text-gray-500 mb-4">{question.points} points</p>
+                {assessment.questions.map((question: any, index: number) => {
+                    const grade = getQuestionGrade(question._id, question.points, question.type);
+                    return (
+                        <div key={question._id} className={`bg-white p-8 rounded-2xl shadow-sm border transition-all hover:shadow-md ${grade ? (grade.status === 'correct' ? 'border-green-200' : grade.status === 'incorrect' ? 'border-red-200' : grade.status === 'partial' ? 'border-orange-200' : 'border-blue-200') : 'border-gray-100'}`}>
+                            <div className="flex items-start gap-5 mb-6">
+                                <span className="bg-indigo-600 text-white w-10 h-10 rounded-xl flex items-center justify-center font-bold text-lg shadow-indigo-200 shadow-lg flex-shrink-0">
+                                    {index + 1}
+                                </span>
+                                <div className="flex-1">
+                                    <div className="flex justify-between items-start mb-2">
+                                        <h3 className="text-xl font-semibold text-gray-900 leading-tight">{question.text}</h3>
+                                        <div className="flex items-center gap-3 ml-4">
+                                            {grade && (
+                                                <span className={`text-sm font-medium px-3 py-1 rounded-full border whitespace-nowrap flex items-center gap-2 ${grade.color}`}>
+                                                    {grade.status === 'correct' && (
+                                                        <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
+                                                        </svg>
+                                                    )}
+                                                    {grade.status === 'incorrect' && (
+                                                        <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+                                                        </svg>
+                                                    )}
+                                                    {grade.label} ({grade.marks}/{question.points})
+                                                </span>
+                                            )}
+                                            <span className="text-sm font-medium text-gray-500 bg-gray-50 px-3 py-1 rounded-full border border-gray-100 whitespace-nowrap">
+                                                {question.points} points
+                                            </span>
+                                        </div>
+                                    </div>
 
-                                {/* Question Inputs */}
-                                {question.type === 'descriptive' && (
-                                    <textarea
-                                        value={answers[question._id] || ''}
-                                        onChange={(e) => handleAnswerChange(question._id, e.target.value)}
-                                        rows={4}
-                                        disabled={isSubmitted}
-                                        className="w-full rounded-lg border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 disabled:bg-gray-50 disabled:text-gray-500"
-                                        placeholder="Type your answer here..."
-                                    />
-                                )}
-
-                                {question.type === 'single_choice' && (
-                                    <div className="space-y-2">
-                                        {question.options.map((opt: string) => (
-                                            <label key={opt} className={`flex items-center gap-3 p-3 rounded-lg border border-gray-200 transition-colors ${isSubmitted ? 'cursor-default' : 'hover:bg-gray-50 cursor-pointer'}`}>
-                                                <input
-                                                    type="radio"
-                                                    name={question._id}
-                                                    value={opt}
-                                                    checked={answers[question._id] === opt}
+                                    <div className="mt-6">
+                                        {/* Descriptive Question */}
+                                        {question.type === 'descriptive' && (
+                                            <div className="relative">
+                                                <textarea
+                                                    value={answers[question._id] || ''}
                                                     onChange={(e) => handleAnswerChange(question._id, e.target.value)}
+                                                    rows={6}
                                                     disabled={isSubmitted}
-                                                    className="text-indigo-600 focus:ring-indigo-500 disabled:text-gray-400"
+                                                    className="w-full rounded-xl border-gray-200 bg-gray-50 p-4 text-gray-900 placeholder-gray-400 focus:border-indigo-500 focus:bg-white focus:ring-4 focus:ring-indigo-500/10 transition-all resize-none disabled:opacity-70 disabled:cursor-not-allowed"
+                                                    placeholder="Type your detailed answer here..."
                                                 />
-                                                <span className="text-gray-700">{opt}</span>
-                                            </label>
-                                        ))}
-                                    </div>
-                                )}
+                                                <div className="absolute bottom-3 right-3 text-xs text-gray-400 pointer-events-none">
+                                                    {(answers[question._id] || '').length} chars
+                                                </div>
+                                            </div>
+                                        )}
 
-                                {question.type === 'multiple_choice' && (
-                                    <div className="space-y-2">
-                                        {question.options.map((opt: string) => (
-                                            <label key={opt} className={`flex items-center gap-3 p-3 rounded-lg border border-gray-200 transition-colors ${isSubmitted ? 'cursor-default' : 'hover:bg-gray-50 cursor-pointer'}`}>
-                                                <input
-                                                    type="checkbox"
-                                                    value={opt}
-                                                    checked={(answers[question._id] || []).includes(opt)}
-                                                    onChange={(e) => {
-                                                        const current = answers[question._id] || [];
-                                                        const newAnswers = e.target.checked
-                                                            ? [...current, opt]
-                                                            : current.filter((a: string) => a !== opt);
-                                                        handleAnswerChange(question._id, newAnswers);
-                                                    }}
-                                                    disabled={isSubmitted}
-                                                    className="text-indigo-600 focus:ring-indigo-500 rounded disabled:text-gray-400"
-                                                />
-                                                <span className="text-gray-700">{opt}</span>
-                                            </label>
-                                        ))}
-                                    </div>
-                                )}
+                                        {/* Single Choice Question */}
+                                        {question.type === 'single_choice' && (
+                                            <div className="grid gap-3">
+                                                {question.options.map((opt: string) => {
+                                                    const isSelected = answers[question._id] === opt;
+                                                    return (
+                                                        <label
+                                                            key={opt}
+                                                            className={`relative flex items-center p-4 rounded-xl border-2 cursor-pointer transition-all duration-200 group
+                                                            ${isSelected
+                                                                    ? 'border-indigo-600 bg-indigo-50/50'
+                                                                    : 'border-gray-100 hover:border-indigo-200 hover:bg-gray-50'
+                                                                }
+                                                            ${isSubmitted ? 'cursor-default opacity-80' : ''}
+                                                        `}
+                                                        >
+                                                            <input
+                                                                type="radio"
+                                                                name={question._id}
+                                                                value={opt}
+                                                                checked={isSelected}
+                                                                onChange={(e) => handleAnswerChange(question._id, e.target.value)}
+                                                                disabled={isSubmitted}
+                                                                className="sr-only"
+                                                            />
+                                                            <div className={`w-6 h-6 rounded-full border-2 flex items-center justify-center mr-4 transition-colors
+                                                            ${isSelected ? 'border-indigo-600' : 'border-gray-300 group-hover:border-indigo-400'}
+                                                        `}>
+                                                                {isSelected && <div className="w-3 h-3 rounded-full bg-indigo-600" />}
+                                                            </div>
+                                                            <span className={`font-medium ${isSelected ? 'text-indigo-900' : 'text-gray-700'}`}>{opt}</span>
+                                                        </label>
+                                                    );
+                                                })}
+                                            </div>
+                                        )}
 
-                                {question.type === 'true_false' && (
-                                    <div className="flex gap-4">
-                                        {['True', 'False'].map((opt) => (
-                                            <label key={opt} className={`flex-1 flex items-center justify-center gap-2 p-4 rounded-lg border border-gray-200 transition-colors ${isSubmitted ? 'cursor-default' : 'hover:bg-gray-50 cursor-pointer'}`}>
-                                                <input
-                                                    type="radio"
-                                                    name={question._id}
-                                                    value={opt}
-                                                    checked={answers[question._id] === opt}
-                                                    onChange={(e) => handleAnswerChange(question._id, e.target.value)}
-                                                    disabled={isSubmitted}
-                                                    className="text-indigo-600 focus:ring-indigo-500 disabled:text-gray-400"
-                                                />
-                                                <span className="font-medium text-gray-700">{opt}</span>
-                                            </label>
-                                        ))}
+                                        {/* Multiple Choice Question */}
+                                        {question.type === 'multiple_choice' && (
+                                            <div className="grid gap-3">
+                                                {question.options.map((opt: string) => {
+                                                    const isSelected = (answers[question._id] || []).includes(opt);
+                                                    return (
+                                                        <label
+                                                            key={opt}
+                                                            className={`relative flex items-center p-4 rounded-xl border-2 cursor-pointer transition-all duration-200 group
+                                                            ${isSelected
+                                                                    ? 'border-indigo-600 bg-indigo-50/50'
+                                                                    : 'border-gray-100 hover:border-indigo-200 hover:bg-gray-50'
+                                                                }
+                                                            ${isSubmitted ? 'cursor-default opacity-80' : ''}
+                                                        `}
+                                                        >
+                                                            <input
+                                                                type="checkbox"
+                                                                value={opt}
+                                                                checked={isSelected}
+                                                                onChange={(e) => {
+                                                                    const current = answers[question._id] || [];
+                                                                    const newAnswers = e.target.checked
+                                                                        ? [...current, opt]
+                                                                        : current.filter((a: string) => a !== opt);
+                                                                    handleAnswerChange(question._id, newAnswers);
+                                                                }}
+                                                                disabled={isSubmitted}
+                                                                className="sr-only"
+                                                            />
+                                                            <div className={`w-6 h-6 rounded-md border-2 flex items-center justify-center mr-4 transition-colors
+                                                            ${isSelected ? 'border-indigo-600 bg-indigo-600' : 'border-gray-300 group-hover:border-indigo-400'}
+                                                        `}>
+                                                                {isSelected && (
+                                                                    <svg className="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={3} d="M5 13l4 4L19 7" />
+                                                                    </svg>
+                                                                )}
+                                                            </div>
+                                                            <span className={`font-medium ${isSelected ? 'text-indigo-900' : 'text-gray-700'}`}>{opt}</span>
+                                                        </label>
+                                                    );
+                                                })}
+                                            </div>
+                                        )}
+
+                                        {/* True/False Question */}
+                                        {question.type === 'true_false' && (
+                                            <div className="flex gap-4">
+                                                {['True', 'False'].map((opt) => {
+                                                    const isSelected = answers[question._id] === opt;
+                                                    return (
+                                                        <label
+                                                            key={opt}
+                                                            className={`flex-1 flex items-center justify-center gap-3 p-6 rounded-xl border-2 cursor-pointer transition-all duration-200
+                                                            ${isSelected
+                                                                    ? 'border-indigo-600 bg-indigo-50/50 text-indigo-700'
+                                                                    : 'border-gray-100 hover:border-indigo-200 hover:bg-gray-50 text-gray-600'
+                                                                }
+                                                            ${isSubmitted ? 'cursor-default opacity-80' : ''}
+                                                        `}
+                                                        >
+                                                            <input
+                                                                type="radio"
+                                                                name={question._id}
+                                                                value={opt}
+                                                                checked={isSelected}
+                                                                onChange={(e) => handleAnswerChange(question._id, e.target.value)}
+                                                                disabled={isSubmitted}
+                                                                className="sr-only"
+                                                            />
+                                                            <span className="text-lg font-bold">{opt}</span>
+                                                            {isSelected && (
+                                                                <svg className="w-6 h-6 text-indigo-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                                                                </svg>
+                                                            )}
+                                                        </label>
+                                                    );
+                                                })}
+                                            </div>
+                                        )}
                                     </div>
-                                )}
+                                </div>
                             </div>
                         </div>
-                    </div>
-                ))}
+                    );
+                })}
             </div>
 
             {!isSubmitted && (
