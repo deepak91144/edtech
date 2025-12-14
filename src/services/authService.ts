@@ -23,7 +23,7 @@ export interface RegisterData {
     email: string;
     password: string;
     name: string;
-    role: 'admin' | 'teacher' | 'student' | 'org_admin';
+    userType: 'admin' | 'teacher' | 'student' | 'org_admin';
     organizationId?: string;
 }
 
