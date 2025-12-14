@@ -11,6 +11,9 @@ export default function NewOrganizationPage() {
     const [formData, setFormData] = useState({
         name: '',
         type: 'school' as 'school' | 'college' | 'university',
+        adminName: '',
+        adminEmail: '',
+        adminPassword: ''
     });
     const [error, setError] = useState('');
 
@@ -48,7 +51,7 @@ export default function NewOrganizationPage() {
                     Back
                 </button>
                 <h1 className="text-3xl font-bold text-gray-900">Create Organization</h1>
-                <p className="text-gray-600 mt-2">Add a new educational institution</p>
+                <p className="text-gray-600 mt-2">Add a new educational institution and assign an admin</p>
             </div>
 
             <div className="bg-white rounded-xl shadow-sm p-8 border border-gray-100">
@@ -59,35 +62,91 @@ export default function NewOrganizationPage() {
                         </div>
                     )}
 
-                    <div>
-                        <label htmlFor="name" className="block text-sm font-medium text-gray-700 mb-2">
-                            Organization Name <span className="text-red-500">*</span>
-                        </label>
-                        <input
-                            id="name"
-                            type="text"
-                            required
-                            value={formData.name}
-                            onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                            className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent outline-none transition"
-                            placeholder="e.g., Springfield High School"
-                        />
+                    <div className="border-b border-gray-200 pb-6 mb-6">
+                        <h2 className="text-xl font-semibold text-gray-900 mb-4">Organization Details</h2>
+                        <div className="space-y-4">
+                            <div>
+                                <label htmlFor="name" className="block text-sm font-medium text-gray-700 mb-2">
+                                    Organization Name <span className="text-red-500">*</span>
+                                </label>
+                                <input
+                                    id="name"
+                                    type="text"
+                                    required
+                                    value={formData.name}
+                                    onChange={(e) => setFormData({ ...formData, name: e.target.value })}
+                                    className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent outline-none transition"
+                                    placeholder="e.g., Springfield High School"
+                                />
+                            </div>
+
+                            <div>
+                                <label htmlFor="type" className="block text-sm font-medium text-gray-700 mb-2">
+                                    Organization Type <span className="text-red-500">*</span>
+                                </label>
+                                <select
+                                    id="type"
+                                    value={formData.type}
+                                    onChange={(e) => setFormData({ ...formData, type: e.target.value as any })}
+                                    className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent outline-none transition"
+                                >
+                                    <option value="school">School</option>
+                                    <option value="college">College</option>
+                                    <option value="university">University</option>
+                                </select>
+                            </div>
+                        </div>
                     </div>
 
                     <div>
-                        <label htmlFor="type" className="block text-sm font-medium text-gray-700 mb-2">
-                            Organization Type <span className="text-red-500">*</span>
-                        </label>
-                        <select
-                            id="type"
-                            value={formData.type}
-                            onChange={(e) => setFormData({ ...formData, type: e.target.value as any })}
-                            className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent outline-none transition"
-                        >
-                            <option value="school">School</option>
-                            <option value="college">College</option>
-                            <option value="university">University</option>
-                        </select>
+                        <h2 className="text-xl font-semibold text-gray-900 mb-4">Organization Admin</h2>
+                        <div className="space-y-4">
+                            <div>
+                                <label htmlFor="adminName" className="block text-sm font-medium text-gray-700 mb-2">
+                                    Admin Name <span className="text-red-500">*</span>
+                                </label>
+                                <input
+                                    id="adminName"
+                                    type="text"
+                                    required
+                                    value={formData.adminName}
+                                    onChange={(e) => setFormData({ ...formData, adminName: e.target.value })}
+                                    className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent outline-none transition"
+                                    placeholder="e.g., John Doe"
+                                />
+                            </div>
+
+                            <div>
+                                <label htmlFor="adminEmail" className="block text-sm font-medium text-gray-700 mb-2">
+                                    Admin Email <span className="text-red-500">*</span>
+                                </label>
+                                <input
+                                    id="adminEmail"
+                                    type="email"
+                                    required
+                                    value={formData.adminEmail}
+                                    onChange={(e) => setFormData({ ...formData, adminEmail: e.target.value })}
+                                    className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent outline-none transition"
+                                    placeholder="e.g., admin@school.com"
+                                />
+                            </div>
+
+                            <div>
+                                <label htmlFor="adminPassword" className="block text-sm font-medium text-gray-700 mb-2">
+                                    Admin Password <span className="text-red-500">*</span>
+                                </label>
+                                <input
+                                    id="adminPassword"
+                                    type="password"
+                                    required
+                                    minLength={6}
+                                    value={formData.adminPassword}
+                                    onChange={(e) => setFormData({ ...formData, adminPassword: e.target.value })}
+                                    className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent outline-none transition"
+                                    placeholder="Minimum 6 characters"
+                                />
+                            </div>
+                        </div>
                     </div>
 
                     <div className="flex gap-4 pt-4">

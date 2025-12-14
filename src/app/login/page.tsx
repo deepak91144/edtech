@@ -11,7 +11,7 @@ export default function LoginPage() {
   const [formData, setFormData] = useState({
     email: '',
     password: '',
-    userType: 'admin' as 'admin' | 'teacher' | 'student',
+    userType: 'admin' as 'admin' | 'teacher' | 'student' | 'org_admin',
   });
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
@@ -21,6 +21,8 @@ export default function LoginPage() {
       const user = useAuthStore.getState().user;
       if (user?.role === 'admin') {
         router.push('/admin/dashboard');
+      } else if (user?.role === 'org_admin') {
+        router.push(`/admin/organizations/${user.organizationId}`);
       } else if (user?.role === 'teacher') {
         router.push('/teacher/dashboard');
       } else if (user?.role === 'student') {
@@ -41,6 +43,8 @@ export default function LoginPage() {
       // Redirect based on role
       if (user.role === 'admin') {
         router.push('/admin/dashboard');
+      } else if (user.role === 'org_admin') {
+        router.push(`/admin/organizations/${user.organizationId}`);
       } else if (user.role === 'teacher') {
         router.push('/teacher/dashboard');
       } else if (user.role === 'student') {
@@ -78,7 +82,8 @@ export default function LoginPage() {
               onChange={(e) => setFormData({ ...formData, userType: e.target.value as any })}
               className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent outline-none transition"
             >
-              <option value="admin">Admin</option>
+              <option value="admin">Platform Admin</option>
+              <option value="org_admin">Organization Admin</option>
               <option value="teacher">Teacher</option>
               <option value="student">Student</option>
             </select>

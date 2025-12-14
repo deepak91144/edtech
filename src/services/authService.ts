@@ -4,7 +4,7 @@ import api from '@/lib/api';
 export interface LoginCredentials {
     email: string;
     password: string;
-    userType: 'admin' | 'teacher' | 'student';
+    userType: 'admin' | 'teacher' | 'student' | 'org_admin';
 }
 
 export interface LoginResponse {
@@ -14,7 +14,7 @@ export interface LoginResponse {
         id: string;
         email: string;
         name: string;
-        role: 'admin' | 'teacher' | 'student';
+        role: 'admin' | 'teacher' | 'student' | 'org_admin';
         organizationId?: string;
     };
 }
@@ -23,7 +23,7 @@ export interface RegisterData {
     email: string;
     password: string;
     name: string;
-    role: 'admin' | 'teacher' | 'student';
+    role: 'admin' | 'teacher' | 'student' | 'org_admin';
     organizationId?: string;
 }
 
