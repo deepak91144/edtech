@@ -3,6 +3,7 @@
 import { useQuery } from '@tanstack/react-query';
 import api from '@/lib/api';
 import { useParams, useRouter } from 'next/navigation';
+import ResourceList from '@/components/dashboard/ResourceList';
 
 export default function StudentClassDetailPage() {
     const params = useParams();
@@ -14,6 +15,14 @@ export default function StudentClassDetailPage() {
         queryFn: async () => {
             const response = await api.get(`/classes/${classId}`);
             return response.data.class;
+        },
+    });
+
+    const { data: subjects, isLoading: subjectsLoading } = useQuery({
+        queryKey: ['class-subjects', classId],
+        queryFn: async () => {
+            const response = await api.get(`/classes/${classId}/subjects`);
+            return response.data.subjects;
         },
     });
 
@@ -45,78 +54,125 @@ export default function StudentClassDetailPage() {
     }
 
     return (
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-            <button
-                onClick={() => router.back()}
-                className="flex items-center text-gray-600 hover:text-gray-900 mb-6"
-            >
-                <svg className="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
-                </svg>
-                Back to My Classes
-            </button>
+        <div className="max-w-[95%] mx-auto pb-20 space-y-8">
+            <div className="mb-6">
+                <h1 className="text-2xl font-bold text-gray-900 mb-2">{classData.name}</h1>
+                <button
+                    onClick={() => router.back()}
+                    className="flex items-center text-gray-600 hover:text-gray-900"
+                >
+                    <svg className="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
+                    </svg>
+                    Back to My Classes
+                </button>
+            </div>
 
-            {/* Class Header */}
-            <div className="bg-white rounded-xl shadow-sm p-6 border border-gray-100 mb-6">
-                <h1 className="text-3xl font-bold text-gray-900">{classData.name}</h1>
-                <p className="text-gray-600 mt-2">
-                    Organization: <span className="font-semibold">{classData.organizationId?.name}</span>
-                </p>
+            {/* Main Unified Card */}
+            <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-8">
+                {/* Header Section */}
+                <div className="mb-10">
+                    <h1 className="text-3xl font-bold text-gray-900">{classData.name}</h1>
+                    <p className="text-gray-600 mt-2">
+                        Organization: <span className="font-semibold">{classData.organizationId?.name}</span>
+                    </p>
 
-                <div className="grid grid-cols-2 gap-4 mt-6">
-                    <div className="p-4 bg-green-50 rounded-lg">
-                        <p className="text-sm text-gray-600">Teachers</p>
-                        <p className="text-2xl font-bold text-green-600">{classData.teacherIds?.length || 0}</p>
-                    </div>
-                    <div className="p-4 bg-blue-50 rounded-lg">
-                        <p className="text-sm text-gray-600">Classmates</p>
-                        <p className="text-2xl font-bold text-blue-600">{classData.studentIds?.length || 0}</p>
+                    <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mt-6">
+                        <div className="p-4 bg-gray-50 rounded-xl border border-gray-100">
+                            <p className="text-sm text-gray-600">Teachers</p>
+                            <p className="text-2xl font-bold text-green-600">{classData.teacherIds?.length || 0}</p>
+                        </div>
+                        <div className="p-4 bg-gray-50 rounded-xl border border-gray-100">
+                            <p className="text-sm text-gray-600">Classmates</p>
+                            <p className="text-2xl font-bold text-blue-600">{classData.studentIds?.length || 0}</p>
+                        </div>
+                        <div className="p-4 bg-gray-50 rounded-xl border border-gray-100">
+                            <p className="text-sm text-gray-600">Subjects</p>
+                            <p className="text-2xl font-bold text-purple-600">{subjects?.length || 0}</p>
+                        </div>
                     </div>
                 </div>
-            </div>
 
-            {/* Teachers Section */}
-            <div className="bg-white rounded-xl shadow-sm p-6 border border-gray-100 mb-6">
-                <h2 className="text-xl font-semibold text-gray-900 mb-4">Teachers</h2>
-                {!classData.teacherIds || classData.teacherIds.length === 0 ? (
-                    <p className="text-gray-600">No teachers assigned</p>
-                ) : (
-                    <div className="space-y-3">
-                        {classData.teacherIds.map((teacher: any) => (
-                            <div key={teacher._id} className="flex items-center justify-between p-4 border border-gray-200 rounded-lg">
-                                <div>
-                                    <p className="font-semibold text-gray-900">{teacher.name}</p>
-                                    <p className="text-sm text-gray-600">{teacher.email}</p>
-                                </div>
-                                <span className="px-3 py-1 bg-green-100 text-green-700 rounded-full text-xs font-medium">
-                                    Teacher
-                                </span>
-                            </div>
-                        ))}
-                    </div>
-                )}
-            </div>
+                {/* Content Grid */}
+                <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                    {/* Main Content (Left Column) */}
+                    <div className="lg:col-span-2 space-y-8">
+                        {/* Resources Inner Card */}
+                        <div className="bg-gray-50 rounded-xl p-6 border border-gray-200">
+                            <ResourceList classId={classId} isTeacher={false} variant="plain" />
+                        </div>
 
-            {/* Classmates Section */}
-            <div className="bg-white rounded-xl shadow-sm p-6 border border-gray-100">
-                <h2 className="text-xl font-semibold text-gray-900 mb-4">Classmates</h2>
-                {!classData.studentIds || classData.studentIds.length === 0 ? (
-                    <p className="text-gray-600">No other students enrolled</p>
-                ) : (
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                        {classData.studentIds.map((student: any) => (
-                            <div key={student._id} className="flex items-center justify-between p-4 border border-gray-200 rounded-lg">
-                                <div>
-                                    <p className="font-semibold text-gray-900">{student.name}</p>
-                                    <p className="text-sm text-gray-600">{student.email}</p>
+                        {/* Subjects Inner Card */}
+                        <div className="bg-gray-50 rounded-xl p-6 border border-gray-200">
+                            <h2 className="text-xl font-bold text-gray-900 mb-6">Subjects</h2>
+                            {subjectsLoading ? (
+                                <p className="text-gray-600">Loading subjects...</p>
+                            ) : !subjects || subjects.length === 0 ? (
+                                <p className="text-gray-600">No subjects listed for this class</p>
+                            ) : (
+                                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                    {subjects.map((subject: any) => (
+                                        <div key={subject._id} className="bg-white border border-gray-200 rounded-xl p-5 hover:border-blue-300 transition shadow-sm">
+                                            <h3 className="font-semibold text-lg text-gray-900 mb-2">{subject.name}</h3>
+                                            <p className="text-gray-600 text-sm line-clamp-3 mb-3">{subject.description}</p>
+                                            {subject.teacherId ? (
+                                                <div className="flex items-center text-sm text-blue-600 bg-blue-50 p-2 rounded-lg w-fit">
+                                                    <svg className="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+                                                    </svg>
+                                                    <span className="font-medium">{subject.teacherId.name}</span>
+                                                </div>
+                                            ) : (
+                                                <div className="text-sm text-gray-500 italic">No teacher assigned</div>
+                                            )}
+                                        </div>
+                                    ))}
                                 </div>
-                                <span className="px-3 py-1 bg-blue-100 text-blue-700 rounded-full text-xs font-medium">
-                                    Student
-                                </span>
-                            </div>
-                        ))}
+                            )}
+                        </div>
                     </div>
-                )}
+
+                    {/* Sidebar (Right Column) */}
+                    <div className="space-y-8">
+                        {/* Teachers Inner Card */}
+                        <div className="bg-gray-50 rounded-xl p-6 border border-gray-200">
+                            <h2 className="text-lg font-bold text-gray-900 mb-4">Teachers</h2>
+                            {!classData.teacherIds || classData.teacherIds.length === 0 ? (
+                                <p className="text-gray-600">No teachers assigned</p>
+                            ) : (
+                                <div className="space-y-3">
+                                    {classData.teacherIds.map((teacher: any) => (
+                                        <div key={teacher._id} className="flex items-center justify-between p-3 bg-white border border-gray-200 rounded-lg shadow-sm">
+                                            <div className="overflow-hidden">
+                                                <p className="font-semibold text-gray-900 truncate text-sm">{teacher.name}</p>
+                                                <p className="text-xs text-gray-500 truncate">{teacher.email}</p>
+                                            </div>
+                                        </div>
+                                    ))}
+                                </div>
+                            )}
+                        </div>
+
+                        {/* Classmates Inner Card */}
+                        <div className="bg-gray-50 rounded-xl p-6 border border-gray-200">
+                            <h2 className="text-lg font-bold text-gray-900 mb-4">Classmates</h2>
+                            {!classData.studentIds || classData.studentIds.length === 0 ? (
+                                <p className="text-gray-600">No other students enrolled</p>
+                            ) : (
+                                <div className="space-y-3">
+                                    {classData.studentIds.map((student: any) => (
+                                        <div key={student._id} className="flex items-center justify-between p-3 bg-white border border-gray-200 rounded-lg shadow-sm">
+                                            <div className="overflow-hidden">
+                                                <p className="font-semibold text-gray-900 truncate text-sm">{student.name}</p>
+                                                <p className="text-xs text-gray-500 truncate">{student.email}</p>
+                                            </div>
+                                        </div>
+                                    ))}
+                                </div>
+                            )}
+                        </div>
+                    </div>
+                </div>
             </div>
         </div>
     );

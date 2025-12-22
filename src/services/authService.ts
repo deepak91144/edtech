@@ -4,7 +4,7 @@ import api from '@/lib/api';
 export interface LoginCredentials {
     email: string;
     password: string;
-    userType: 'admin' | 'teacher' | 'student' | 'org_admin';
+    userType?: 'admin' | 'teacher' | 'student' | 'org_admin';
 }
 
 export interface LoginResponse {

@@ -25,6 +25,17 @@ body {
   font-family: Arial, Helvetica, sans-serif;
 }
 
+/* Ensure input and select elements always have dark text for visibility */
+input,
+select,
+textarea {
+  color: #111827 !important;
+}
+
+input::placeholder {
+  color: #9ca3af !important;
+}
+
 @keyframes fade-up {
   from {
     opacity: 0;
@@ -39,4 +50,90 @@ body {
 
 .animate-fade-up {
   animation: fade-up 0.8s ease-out forwards;
+}
+
+@keyframes slide-in {
+  from {
+    opacity: 0;
+    transform: translateX(100%);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+.animate-slide-in {
+  animation: slide-in 0.3s ease-out forwards;
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes zoom-in {
+  from {
+    opacity: 0;
+    transform: scale(0.95);
+  }
+
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.animate-in {
+  animation: fade-in 0.2s ease-out, zoom-in 0.2s ease-out;
+}
+
+/* Modern Select Dropdown Styling */
+select {
+  background-color: white;
+}
+
+select option {
+  padding: 12px 16px;
+  background-color: white;
+  color: #374151;
+  font-weight: 500;
+  border-radius: 8px;
+  margin: 4px 0;
+}
+
+select option:hover {
+  background-color: #f0fdf4 !important;
+  color: #16a34a;
+}
+
+select option:checked {
+  background-color: #dcfce7 !important;
+  color: #16a34a;
+  font-weight: 600;
+}
+
+/* Style the dropdown menu itself (limited browser support) */
+select::-webkit-scrollbar {
+  width: 8px;
+}
+
+select::-webkit-scrollbar-track {
+  background: #f1f5f9;
+  border-radius: 4px;
+}
+
+select::-webkit-scrollbar-thumb {
+  background: #cbd5e1;
+  border-radius: 4px;
+}
+
+select::-webkit-scrollbar-thumb:hover {
+  background: #94a3b8;
 }

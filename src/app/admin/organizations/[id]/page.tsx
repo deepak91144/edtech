@@ -345,26 +345,45 @@ export default function OrganizationDetailPage() {
                                 <div className="space-y-4">
                                     {users.map((user: any) => (
                                         <div key={user._id} className="border border-gray-200 rounded-lg p-4 hover:border-indigo-300 transition flex justify-between items-center">
-                                            <div className="flex items-center gap-4">
-                                                <div>
+                                            <div className="flex items-center gap-4 flex-1">
+                                                <div className="flex-1">
                                                     <h3 className="font-semibold text-gray-900">{user.name}</h3>
                                                     <p className="text-sm text-gray-600">{user.email}</p>
+                                                    {user.role === 'student' && (
+                                                        <p className="text-sm text-gray-500 mt-1">
+                                                            <span className="font-medium">Class: </span>
+                                                            {user.classes && user.classes.length > 0
+                                                                ? user.classes.map((cls: any) => cls.name).join(', ')
+                                                                : 'No class assigned'
+                                                            }
+                                                        </p>
+                                                    )}
                                                 </div>
                                                 <span className={`px-3 py-1 rounded-full text-xs font-medium ${user.role === 'teacher' ? 'bg-green-100 text-green-700' : 'bg-blue-100 text-blue-700'
                                                     }`}>
                                                     {user.role.charAt(0).toUpperCase() + user.role.slice(1)}
                                                 </span>
                                             </div>
-                                            <button
-                                                onClick={() => {
-                                                    if (confirm('Are you sure you want to delete this user?')) {
-                                                        deleteUserMutation.mutate(user._id);
-                                                    }
-                                                }}
-                                                className="text-red-600 hover:text-red-800 text-sm font-medium"
-                                            >
-                                                Delete
-                                            </button>
+                                            <div className="flex items-center gap-3">
+                                                {(user.role === 'teacher' || user.role === 'student') && (
+                                                    <a
+                                                        href={`/admin/organizations/${params.id}/${user.role}s/${user._id}`}
+                                                        className="text-indigo-600 hover:text-indigo-800 text-sm font-medium"
+                                                    >
+                                                        Manage
+                                                    </a>
+                                                )}
+                                                <button
+                                                    onClick={() => {
+                                                        if (confirm('Are you sure you want to delete this user?')) {
+                                                            deleteUserMutation.mutate(user._id);
+                                                        }
+                                                    }}
+                                                    className="text-red-600 hover:text-red-800 text-sm font-medium"
+                                                >
+                                                    Delete
+                                                </button>
+                                            </div>
                                         </div>
                                     ))}
                                 </div>
@@ -409,200 +428,206 @@ export default function OrganizationDetailPage() {
                             )}
                         </div>
                     )}
-                </div>
-            </div>
+                </div >
+            </div >
 
             {/* Class Modal */}
-            {isClassModalOpen && (
-                <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
-                    <div className="bg-white rounded-xl p-6 w-full max-w-md">
-                        <h2 className="text-xl font-bold mb-4">Add New Class</h2>
-                        <form onSubmit={handleCreateClass}>
-                            <div className="mb-4">
-                                <label className="block text-sm font-medium text-gray-700 mb-1">Class Name</label>
-                                <input
-                                    type="text"
-                                    value={newClassName}
-                                    onChange={(e) => setNewClassName(e.target.value)}
-                                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
-                                    required
-                                />
-                            </div>
-                            <div className="flex justify-end gap-3">
-                                <button
-                                    type="button"
-                                    onClick={() => setIsClassModalOpen(false)}
-                                    className="px-4 py-2 text-gray-600 hover:text-gray-800"
-                                >
-                                    Cancel
-                                </button>
-                                <button
-                                    type="submit"
-                                    disabled={createClassMutation.isPending}
-                                    className="px-4 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 disabled:opacity-50"
-                                >
-                                    {createClassMutation.isPending ? 'Creating...' : 'Create Class'}
-                                </button>
-                            </div>
-                        </form>
+            {
+                isClassModalOpen && (
+                    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+                        <div className="bg-white rounded-xl p-6 w-full max-w-md">
+                            <h2 className="text-xl font-bold mb-4">Add New Class</h2>
+                            <form onSubmit={handleCreateClass}>
+                                <div className="mb-4">
+                                    <label className="block text-sm font-medium text-gray-700 mb-1">Class Name</label>
+                                    <input
+                                        type="text"
+                                        value={newClassName}
+                                        onChange={(e) => setNewClassName(e.target.value)}
+                                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
+                                        required
+                                    />
+                                </div>
+                                <div className="flex justify-end gap-3">
+                                    <button
+                                        type="button"
+                                        onClick={() => setIsClassModalOpen(false)}
+                                        className="px-4 py-2 text-gray-600 hover:text-gray-800"
+                                    >
+                                        Cancel
+                                    </button>
+                                    <button
+                                        type="submit"
+                                        disabled={createClassMutation.isPending}
+                                        className="px-4 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 disabled:opacity-50"
+                                    >
+                                        {createClassMutation.isPending ? 'Creating...' : 'Create Class'}
+                                    </button>
+                                </div>
+                            </form>
+                        </div>
                     </div>
-                </div>
-            )}
+                )
+            }
 
             {/* User Modal */}
-            {isUserModalOpen && (
-                <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
-                    <div className="bg-white rounded-xl p-6 w-full max-w-md">
-                        <h2 className="text-xl font-bold mb-4">Add New User</h2>
-                        <form onSubmit={handleCreateUser}>
-                            <div className="mb-4">
-                                <label className="block text-sm font-medium text-gray-700 mb-1">Name</label>
-                                <input
-                                    type="text"
-                                    value={newUser.name}
-                                    onChange={(e) => setNewUser({ ...newUser, name: e.target.value })}
-                                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
-                                    required
-                                />
-                            </div>
-                            <div className="mb-4">
-                                <label className="block text-sm font-medium text-gray-700 mb-1">Email</label>
-                                <input
-                                    type="email"
-                                    value={newUser.email}
-                                    onChange={(e) => setNewUser({ ...newUser, email: e.target.value })}
-                                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
-                                    required
-                                />
-                            </div>
-                            <div className="mb-4">
-                                <label className="block text-sm font-medium text-gray-700 mb-1">Password</label>
-                                <input
-                                    type="password"
-                                    value={newUser.password}
-                                    onChange={(e) => setNewUser({ ...newUser, password: e.target.value })}
-                                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
-                                    required
-                                    minLength={6}
-                                />
-                            </div>
-                            <div className="mb-6">
-                                <label className="block text-sm font-medium text-gray-700 mb-1">Role</label>
-                                <select
-                                    value={newUser.role}
-                                    onChange={(e) => setNewUser({ ...newUser, role: e.target.value as 'teacher' | 'student' })}
-                                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
-                                >
-                                    <option value="student">Student</option>
-                                    <option value="teacher">Teacher</option>
-                                </select>
-                            </div>
-                            <div className="flex justify-end gap-3">
-                                <button
-                                    type="button"
-                                    onClick={() => setIsUserModalOpen(false)}
-                                    className="px-4 py-2 text-gray-600 hover:text-gray-800"
-                                >
-                                    Cancel
-                                </button>
-                                <button
-                                    type="submit"
-                                    disabled={createUserMutation.isPending}
-                                    className="px-4 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 disabled:opacity-50"
-                                >
-                                    {createUserMutation.isPending ? 'Adding...' : 'Add User'}
-                                </button>
-                            </div>
-                        </form>
+            {
+                isUserModalOpen && (
+                    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+                        <div className="bg-white rounded-xl p-6 w-full max-w-md">
+                            <h2 className="text-xl font-bold mb-4">Add New User</h2>
+                            <form onSubmit={handleCreateUser}>
+                                <div className="mb-4">
+                                    <label className="block text-sm font-medium text-gray-700 mb-1">Name</label>
+                                    <input
+                                        type="text"
+                                        value={newUser.name}
+                                        onChange={(e) => setNewUser({ ...newUser, name: e.target.value })}
+                                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
+                                        required
+                                    />
+                                </div>
+                                <div className="mb-4">
+                                    <label className="block text-sm font-medium text-gray-700 mb-1">Email</label>
+                                    <input
+                                        type="email"
+                                        value={newUser.email}
+                                        onChange={(e) => setNewUser({ ...newUser, email: e.target.value })}
+                                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
+                                        required
+                                    />
+                                </div>
+                                <div className="mb-4">
+                                    <label className="block text-sm font-medium text-gray-700 mb-1">Password</label>
+                                    <input
+                                        type="password"
+                                        value={newUser.password}
+                                        onChange={(e) => setNewUser({ ...newUser, password: e.target.value })}
+                                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
+                                        required
+                                        minLength={6}
+                                    />
+                                </div>
+                                <div className="mb-6">
+                                    <label className="block text-sm font-medium text-gray-700 mb-1">Role</label>
+                                    <select
+                                        value={newUser.role}
+                                        onChange={(e) => setNewUser({ ...newUser, role: e.target.value as 'teacher' | 'student' })}
+                                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
+                                    >
+                                        <option value="student">Student</option>
+                                        <option value="teacher">Teacher</option>
+                                    </select>
+                                </div>
+                                <div className="flex justify-end gap-3">
+                                    <button
+                                        type="button"
+                                        onClick={() => setIsUserModalOpen(false)}
+                                        className="px-4 py-2 text-gray-600 hover:text-gray-800"
+                                    >
+                                        Cancel
+                                    </button>
+                                    <button
+                                        type="submit"
+                                        disabled={createUserMutation.isPending}
+                                        className="px-4 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 disabled:opacity-50"
+                                    >
+                                        {createUserMutation.isPending ? 'Adding...' : 'Add User'}
+                                    </button>
+                                </div>
+                            </form>
+                        </div>
                     </div>
-                </div>
-            )}
+                )
+            }
 
             {/* Announcement Modal */}
-            {isAnnouncementModalOpen && (
-                <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
-                    <div className="bg-white rounded-xl p-6 w-full max-w-lg">
-                        <h2 className="text-xl font-bold mb-4">Create Announcement</h2>
-                        <form onSubmit={handleCreateAnnouncement}>
-                            <div className="mb-4">
-                                <label className="block text-sm font-medium text-gray-700 mb-1">Title</label>
-                                <input
-                                    type="text"
-                                    value={newAnnouncement.title}
-                                    onChange={(e) => setNewAnnouncement({ ...newAnnouncement, title: e.target.value })}
-                                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
-                                    required
-                                />
-                            </div>
-                            <div className="mb-4">
-                                <label className="block text-sm font-medium text-gray-700 mb-1">Content</label>
-                                <textarea
-                                    value={newAnnouncement.content}
-                                    onChange={(e) => setNewAnnouncement({ ...newAnnouncement, content: e.target.value })}
-                                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
-                                    rows={4}
-                                    required
-                                />
-                            </div>
-                            <div className="mb-4">
-                                <label className="block text-sm font-medium text-gray-700 mb-1">Link / File URL (Optional)</label>
-                                <input
-                                    type="url"
-                                    value={newAnnouncement.link}
-                                    onChange={(e) => setNewAnnouncement({ ...newAnnouncement, link: e.target.value })}
-                                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
-                                    placeholder="https://..."
-                                />
-                            </div>
-                            <div className="mb-6">
-                                <label className="block text-sm font-medium text-gray-700 mb-2">Target Classes</label>
-                                <div className="border border-gray-300 rounded-lg max-h-48 overflow-y-auto p-2">
-                                    <div className="flex items-center p-2 hover:bg-gray-50 rounded">
-                                        <input
-                                            type="checkbox"
-                                            checked={classes && newAnnouncement.targetClassIds.length === classes.length}
-                                            onChange={toggleSelectAllClasses}
-                                            className="h-4 w-4 text-indigo-600 focus:ring-indigo-500 border-gray-300 rounded"
-                                        />
-                                        <span className="ml-2 text-sm font-medium text-gray-900">Select All</span>
-                                    </div>
-                                    <hr className="my-1" />
-                                    {classes?.map((cls: any) => (
-                                        <div key={cls._id} className="flex items-center p-2 hover:bg-gray-50 rounded">
+            {
+                isAnnouncementModalOpen && (
+                    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+                        <div className="bg-white rounded-xl p-6 w-full max-w-lg">
+                            <h2 className="text-xl font-bold mb-4">Create Announcement</h2>
+                            <form onSubmit={handleCreateAnnouncement}>
+                                <div className="mb-4">
+                                    <label className="block text-sm font-medium text-gray-700 mb-1">Title</label>
+                                    <input
+                                        type="text"
+                                        value={newAnnouncement.title}
+                                        onChange={(e) => setNewAnnouncement({ ...newAnnouncement, title: e.target.value })}
+                                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
+                                        required
+                                    />
+                                </div>
+                                <div className="mb-4">
+                                    <label className="block text-sm font-medium text-gray-700 mb-1">Content</label>
+                                    <textarea
+                                        value={newAnnouncement.content}
+                                        onChange={(e) => setNewAnnouncement({ ...newAnnouncement, content: e.target.value })}
+                                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
+                                        rows={4}
+                                        required
+                                    />
+                                </div>
+                                <div className="mb-4">
+                                    <label className="block text-sm font-medium text-gray-700 mb-1">Link / File URL (Optional)</label>
+                                    <input
+                                        type="url"
+                                        value={newAnnouncement.link}
+                                        onChange={(e) => setNewAnnouncement({ ...newAnnouncement, link: e.target.value })}
+                                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
+                                        placeholder="https://..."
+                                    />
+                                </div>
+                                <div className="mb-6">
+                                    <label className="block text-sm font-medium text-gray-700 mb-2">Target Classes</label>
+                                    <div className="border border-gray-300 rounded-lg max-h-48 overflow-y-auto p-2">
+                                        <div className="flex items-center p-2 hover:bg-gray-50 rounded">
                                             <input
                                                 type="checkbox"
-                                                checked={newAnnouncement.targetClassIds.includes(cls._id)}
-                                                onChange={() => toggleClassSelection(cls._id)}
+                                                checked={classes && newAnnouncement.targetClassIds.length === classes.length}
+                                                onChange={toggleSelectAllClasses}
                                                 className="h-4 w-4 text-indigo-600 focus:ring-indigo-500 border-gray-300 rounded"
                                             />
-                                            <span className="ml-2 text-sm text-gray-700">{cls.name}</span>
+                                            <span className="ml-2 text-sm font-medium text-gray-900">Select All</span>
                                         </div>
-                                    ))}
+                                        <hr className="my-1" />
+                                        {classes?.map((cls: any) => (
+                                            <div key={cls._id} className="flex items-center p-2 hover:bg-gray-50 rounded">
+                                                <input
+                                                    type="checkbox"
+                                                    checked={newAnnouncement.targetClassIds.includes(cls._id)}
+                                                    onChange={() => toggleClassSelection(cls._id)}
+                                                    className="h-4 w-4 text-indigo-600 focus:ring-indigo-500 border-gray-300 rounded"
+                                                />
+                                                <span className="ml-2 text-sm text-gray-700">{cls.name}</span>
+                                            </div>
+                                        ))}
+                                    </div>
+                                    <p className="text-xs text-gray-500 mt-1">
+                                        Selected: {newAnnouncement.targetClassIds.length} classes
+                                    </p>
                                 </div>
-                                <p className="text-xs text-gray-500 mt-1">
-                                    Selected: {newAnnouncement.targetClassIds.length} classes
-                                </p>
-                            </div>
-                            <div className="flex justify-end gap-3">
-                                <button
-                                    type="button"
-                                    onClick={() => setIsAnnouncementModalOpen(false)}
-                                    className="px-4 py-2 text-gray-600 hover:text-gray-800"
-                                >
-                                    Cancel
-                                </button>
-                                <button
-                                    type="submit"
-                                    disabled={createAnnouncementMutation.isPending}
-                                    className="px-4 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 disabled:opacity-50"
-                                >
-                                    {createAnnouncementMutation.isPending ? 'Posting...' : 'Post Announcement'}
-                                </button>
-                            </div>
-                        </form>
+                                <div className="flex justify-end gap-3">
+                                    <button
+                                        type="button"
+                                        onClick={() => setIsAnnouncementModalOpen(false)}
+                                        className="px-4 py-2 text-gray-600 hover:text-gray-800"
+                                    >
+                                        Cancel
+                                    </button>
+                                    <button
+                                        type="submit"
+                                        disabled={createAnnouncementMutation.isPending}
+                                        className="px-4 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 disabled:opacity-50"
+                                    >
+                                        {createAnnouncementMutation.isPending ? 'Posting...' : 'Post Announcement'}
+                                    </button>
+                                </div>
+                            </form>
+                        </div>
                     </div>
-                </div>
-            )}
-        </div>
+                )
+            }
+        </div >
     );
 }

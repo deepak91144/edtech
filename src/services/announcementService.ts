@@ -5,6 +5,8 @@ export interface Announcement {
     title: string;
     content: string;
     link?: string;
+    severity?: 'info' | 'warning' | 'urgent';
+    targetAudience?: 'students' | 'teachers' | 'both';
     authorId: {
         _id: string;
         name: string;
@@ -15,7 +17,7 @@ export interface Announcement {
 }
 
 export const announcementService = {
-    createAnnouncement: async (data: { title: string; content: string; link?: string; targetClassIds: string[] }) => {
+    createAnnouncement: async (data: { title: string; content: string; link?: string; severity?: 'info' | 'warning' | 'urgent'; targetAudience?: 'students' | 'teachers' | 'both'; targetClassIds: string[] }) => {
         const response = await api.post('/announcements', data);
         return response.data;
     },

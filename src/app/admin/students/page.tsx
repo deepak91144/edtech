@@ -1,21 +1,102 @@
 'use client';
 
-import { useQuery } from '@tanstack/react-query';
+import { useState } from 'react';
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { useRouter } from 'next/navigation';
 import api from '@/lib/api';
 import { useAuthStore } from '@/stores/authStore';
+import { useToast } from '@/hooks/useToast';
 
 export default function AdminStudents() {
+    const router = useRouter();
     const { user } = useAuthStore();
+    const queryClient = useQueryClient();
+    const { showToast } = useToast();
 
-    const { data: students, isLoading } = useQuery({
-        queryKey: ['org-students', user?.organizationId],
-        queryFn: async () => {
-            if (!user?.organizationId) return [];
-            const response = await api.get(`/organizations/${user.organizationId}/users?role=student`);
-            return response.data.users;
-        },
-        enabled: !!user?.organizationId,
+    // Modal & Form State
+    const [isInviteModalOpen, setIsInviteModalOpen] = useState(false);
+    const [inviteForm, setInviteForm] = useState({
+        name: '',
+        email: '',
+        password: '',
+        organizationId: '',
+        classId: ''
     });
+
+    // Fetch Students from all organizations owned by the org_admin
+    const { data: students, isLoading } = useQuery({
+        queryKey: ['admin-students'],
+        queryFn: async () => {
+            const response = await api.get('/admin/students');
+            return response.data.students;
+        },
+    });
+
+    // Fetch Organizations for Dropdown (Admin's organizations)
+    const { data: organizations } = useQuery({
+        queryKey: ['admin-organizations'],
+        queryFn: async () => {
+            const response = await api.get('/admin/organizations');
+            return response.data.organizations;
+        },
+        enabled: isInviteModalOpen
+    });
+
+    // Fetch Classes for Selected Organization
+    const { data: classes } = useQuery({
+        queryKey: ['org-classes', inviteForm.organizationId],
+        queryFn: async () => {
+            const response = await api.get(`/organizations/${inviteForm.organizationId}/classes`);
+            return response.data.classes;
+        },
+        enabled: isInviteModalOpen && !!inviteForm.organizationId
+    });
+
+    // Invite Student Mutation
+    const inviteStudentMutation = useMutation({
+        mutationFn: async (data: any) => {
+            // 1. Create Student
+            const userResponse = await api.post(`/organizations/${data.organizationId}/users`, {
+                name: data.name,
+                email: data.email,
+                password: data.password,
+                role: 'student'
+            });
+            const newStudent = userResponse.data.user;
+
+            // 2. Assign to Class (if selected)
+            if (data.classId) {
+                await api.post(`/classes/${data.classId}/students`, {
+                    studentIds: [newStudent._id]
+                });
+            }
+            return newStudent;
+        },
+        onSuccess: () => {
+            queryClient.invalidateQueries({ queryKey: ['admin-students'] });
+            setIsInviteModalOpen(false);
+            setInviteForm({
+                name: '',
+                email: '',
+                password: '',
+                organizationId: '',
+                classId: ''
+            });
+            showToast('Student invited successfully', 'success');
+        },
+        onError: (error: any) => {
+            showToast(error.response?.data?.message || 'Failed to invite student', 'error');
+        }
+    });
+
+    const handleInviteSubmit = (e: React.FormEvent) => {
+        e.preventDefault();
+        if (!inviteForm.organizationId) {
+            showToast('Please select an organization', 'warning');
+            return;
+        }
+        inviteStudentMutation.mutate(inviteForm);
+    };
 
     return (
         <div className="max-w-7xl mx-auto">
@@ -24,7 +105,14 @@ export default function AdminStudents() {
                     <h1 className="text-3xl font-bold text-gray-900">Students</h1>
                     <p className="text-gray-600 mt-2">Manage students in your organization</p>
                 </div>
-                <button className="bg-indigo-600 text-white px-4 py-2 rounded-lg hover:bg-indigo-700 transition flex items-center gap-2">
+                <button
+                    onClick={() => {
+                        // Pre-select current org if user has one
+                        setInviteForm(prev => ({ ...prev, organizationId: user?.organizationId || '' }));
+                        setIsInviteModalOpen(true);
+                    }}
+                    className="bg-indigo-600 text-white px-4 py-2 rounded-lg hover:bg-indigo-700 transition flex items-center gap-2"
+                >
                     <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
                     </svg>
@@ -48,35 +136,153 @@ export default function AdminStudents() {
                 </div>
             ) : (
                 <div className="bg-white shadow-sm rounded-lg border border-gray-200 overflow-hidden">
-                    <ul role="list" className="divide-y divide-gray-200">
-                        {students.map((student: any) => (
-                            <li key={student._id} className="p-6 hover:bg-gray-50 transition-colors">
-                                <div className="flex items-center justify-between">
-                                    <div className="flex items-center">
-                                        <div className="flex-shrink-0 h-10 w-10 bg-indigo-100 rounded-full flex items-center justify-center">
-                                            <span className="text-indigo-600 font-medium text-sm">
-                                                {student.name.charAt(0).toUpperCase()}
+                    <table className="min-w-full divide-y divide-gray-200">
+                        <thead className="bg-gray-50">
+                            <tr>
+                                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Name</th>
+                                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Email</th>
+                                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Organization</th>
+                                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Class</th>
+                                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
+                                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody className="bg-white divide-y divide-gray-200">
+                            {students?.map((student: any) => (
+                                <tr key={student._id} className="hover:bg-gray-50">
+                                    <td className="px-6 py-4 whitespace-nowrap">
+                                        <div className="text-sm font-medium text-gray-900">{student.name}</div>
+                                    </td>
+                                    <td className="px-6 py-4 whitespace-nowrap">
+                                        <div className="text-sm text-gray-500">{student.email}</div>
+                                    </td>
+                                    <td className="px-6 py-4 whitespace-nowrap">
+                                        {student.organizationId && (
+                                            <span className="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium bg-indigo-100 text-indigo-800 border border-indigo-200">
+                                                <svg className="w-3 h-3 mr-1.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
+                                                </svg>
+                                                {student.organizationId.name}
                                             </span>
+                                        )}
+                                    </td>
+                                    <td className="px-6 py-4 whitespace-nowrap">
+                                        <div className="text-sm text-gray-700">
+                                            {student.classes && student.classes.length > 0
+                                                ? student.classes.map((cls: any) => cls.name).join(', ')
+                                                : <span className="text-gray-400 italic">No class assigned</span>
+                                            }
                                         </div>
-                                        <div className="ml-4">
-                                            <h3 className="text-sm font-medium text-gray-900">{student.name}</h3>
-                                            <p className="text-sm text-gray-500">{student.email}</p>
-                                        </div>
-                                    </div>
-                                    <div className="flex items-center gap-4">
-                                        <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800">
-                                            Active
+                                    </td>
+                                    <td className="px-6 py-4 whitespace-nowrap">
+                                        <span className={`px-2 inline-flex text-xs leading-5 font-semibold rounded-full ${student.isActive ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'}`}>
+                                            {student.isActive ? 'Active' : 'Inactive'}
                                         </span>
-                                        <button className="text-gray-400 hover:text-gray-500">
-                                            <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 5v.01M12 12v.01M12 19v.01M12 6a1 1 0 110-2 1 1 0 010 2zm0 7a1 1 0 110-2 1 1 0 010 2zm0 7a1 1 0 110-2 1 1 0 010 2z" />
-                                            </svg>
+                                    </td>
+                                    <td className="px-6 py-4 whitespace-nowrap text-sm font-medium">
+                                        <button
+                                            onClick={() => router.push(`/admin/organizations/${student.organizationId?._id}/students/${student._id}`)}
+                                            className="text-indigo-600 hover:text-indigo-900"
+                                        >
+                                            Manage
                                         </button>
-                                    </div>
+                                    </td>
+                                </tr>
+                            ))}
+                        </tbody>
+                    </table>
+                </div>
+            )}
+
+            {/* Invite Student Modal */}
+            {isInviteModalOpen && (
+                <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+                    <div className="bg-white rounded-xl p-6 w-full max-w-md">
+                        <h2 className="text-xl font-bold mb-4">Invite Student</h2>
+                        <form onSubmit={handleInviteSubmit}>
+                            <div className="space-y-4">
+                                <div>
+                                    <label className="block text-sm font-medium text-gray-700 mb-1">Full Name</label>
+                                    <input
+                                        type="text"
+                                        value={inviteForm.name}
+                                        onChange={(e) => setInviteForm({ ...inviteForm, name: e.target.value })}
+                                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
+                                        required
+                                    />
                                 </div>
-                            </li>
-                        ))}
-                    </ul>
+                                <div>
+                                    <label className="block text-sm font-medium text-gray-700 mb-1">Email Address</label>
+                                    <input
+                                        type="email"
+                                        value={inviteForm.email}
+                                        onChange={(e) => setInviteForm({ ...inviteForm, email: e.target.value })}
+                                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
+                                        required
+                                    />
+                                </div>
+                                <div>
+                                    <label className="block text-sm font-medium text-gray-700 mb-1">Password</label>
+                                    <input
+                                        type="password"
+                                        value={inviteForm.password}
+                                        onChange={(e) => setInviteForm({ ...inviteForm, password: e.target.value })}
+                                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
+                                        required
+                                        minLength={6}
+                                    />
+                                </div>
+
+                                {/* Organization Dropdown */}
+                                <div>
+                                    <label className="block text-sm font-medium text-gray-700 mb-1">Organization (Optional)</label>
+                                    <select
+                                        value={inviteForm.organizationId}
+                                        onChange={(e) => setInviteForm({ ...inviteForm, organizationId: e.target.value, classId: '' })}
+                                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
+                                    >
+                                        <option value="">Select Organization</option>
+                                        {organizations?.map((org: any) => (
+                                            <option key={org._id} value={org._id}>{org.name}</option>
+                                        ))}
+                                    </select>
+                                </div>
+
+                                {/* Class Dropdown (Dependent on Org) */}
+                                <div>
+                                    <label className="block text-sm font-medium text-gray-700 mb-1">Assign to Class (Optional)</label>
+                                    <select
+                                        value={inviteForm.classId}
+                                        onChange={(e) => setInviteForm({ ...inviteForm, classId: e.target.value })}
+                                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
+                                        disabled={!inviteForm.organizationId}
+                                    >
+                                        <option value="">Select Class</option>
+                                        {classes?.map((cls: any) => (
+                                            <option key={cls._id} value={cls._id}>{cls.name}</option>
+                                        ))}
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div className="flex justify-end gap-3 mt-6">
+                                <button
+                                    type="button"
+                                    onClick={() => setIsInviteModalOpen(false)}
+                                    className="px-4 py-2 text-gray-600 hover:text-gray-800"
+                                >
+                                    Cancel
+                                </button>
+                                <button
+                                    type="submit"
+                                    disabled={inviteStudentMutation.isPending}
+                                    className="bg-indigo-600 text-white px-4 py-2 rounded-lg hover:bg-indigo-700"
+                                >
+                                    {inviteStudentMutation.isPending ? 'Inviting...' : 'Invite Student'}
+                                </button>
+                            </div>
+                        </form>
+                    </div>
                 </div>
             )}
         </div>

@@ -10,10 +10,10 @@ export default function NewOrganizationPage() {
     const queryClient = useQueryClient();
     const [formData, setFormData] = useState({
         name: '',
-        type: 'school' as 'school' | 'college' | 'university',
-        adminName: '',
-        adminEmail: '',
-        adminPassword: ''
+        description: '',
+        photo: '',
+        address: '',
+        type: 'school' as 'school' | 'college' | 'university'
     });
     const [error, setError] = useState('');
 
@@ -81,6 +81,48 @@ export default function NewOrganizationPage() {
                             </div>
 
                             <div>
+                                <label htmlFor="description" className="block text-sm font-medium text-gray-700 mb-2">
+                                    Organization Description
+                                </label>
+                                <textarea
+                                    id="description"
+                                    rows={4}
+                                    value={formData.description}
+                                    onChange={(e) => setFormData({ ...formData, description: e.target.value })}
+                                    className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent outline-none transition resize-none"
+                                    placeholder="Brief description of your institution..."
+                                />
+                            </div>
+
+                            <div>
+                                <label htmlFor="photo" className="block text-sm font-medium text-gray-700 mb-2">
+                                    Organization Photo URL <span className="text-gray-400">(Optional)</span>
+                                </label>
+                                <input
+                                    id="photo"
+                                    type="url"
+                                    value={formData.photo}
+                                    onChange={(e) => setFormData({ ...formData, photo: e.target.value })}
+                                    className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent outline-none transition"
+                                    placeholder="https://example.com/logo.png"
+                                />
+                            </div>
+
+                            <div>
+                                <label htmlFor="address" className="block text-sm font-medium text-gray-700 mb-2">
+                                    Organization Address
+                                </label>
+                                <textarea
+                                    id="address"
+                                    rows={3}
+                                    value={formData.address}
+                                    onChange={(e) => setFormData({ ...formData, address: e.target.value })}
+                                    className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent outline-none transition resize-none"
+                                    placeholder="Full address of the institution..."
+                                />
+                            </div>
+
+                            <div>
                                 <label htmlFor="type" className="block text-sm font-medium text-gray-700 mb-2">
                                     Organization Type <span className="text-red-500">*</span>
                                 </label>
@@ -94,57 +136,6 @@ export default function NewOrganizationPage() {
                                     <option value="college">College</option>
                                     <option value="university">University</option>
                                 </select>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div>
-                        <h2 className="text-xl font-semibold text-gray-900 mb-4">Organization Admin</h2>
-                        <div className="space-y-4">
-                            <div>
-                                <label htmlFor="adminName" className="block text-sm font-medium text-gray-700 mb-2">
-                                    Admin Name <span className="text-red-500">*</span>
-                                </label>
-                                <input
-                                    id="adminName"
-                                    type="text"
-                                    required
-                                    value={formData.adminName}
-                                    onChange={(e) => setFormData({ ...formData, adminName: e.target.value })}
-                                    className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent outline-none transition"
-                                    placeholder="e.g., John Doe"
-                                />
-                            </div>
-
-                            <div>
-                                <label htmlFor="adminEmail" className="block text-sm font-medium text-gray-700 mb-2">
-                                    Admin Email <span className="text-red-500">*</span>
-                                </label>
-                                <input
-                                    id="adminEmail"
-                                    type="email"
-                                    required
-                                    value={formData.adminEmail}
-                                    onChange={(e) => setFormData({ ...formData, adminEmail: e.target.value })}
-                                    className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent outline-none transition"
-                                    placeholder="e.g., admin@school.com"
-                                />
-                            </div>
-
-                            <div>
-                                <label htmlFor="adminPassword" className="block text-sm font-medium text-gray-700 mb-2">
-                                    Admin Password <span className="text-red-500">*</span>
-                                </label>
-                                <input
-                                    id="adminPassword"
-                                    type="password"
-                                    required
-                                    minLength={6}
-                                    value={formData.adminPassword}
-                                    onChange={(e) => setFormData({ ...formData, adminPassword: e.target.value })}
-                                    className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent outline-none transition"
-                                    placeholder="Minimum 6 characters"
-                                />
                             </div>
                         </div>
                     </div>

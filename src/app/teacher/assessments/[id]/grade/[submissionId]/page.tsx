@@ -4,11 +4,13 @@ import { useState, useEffect } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import api from '@/lib/api';
 import { useParams, useRouter } from 'next/navigation';
+import { useToast } from '@/hooks/useToast';
 
 export default function GradeSubmission() {
     const params = useParams();
     const router = useRouter();
     const queryClient = useQueryClient();
+    const { showToast, showConfirm } = useToast();
     const { id: assessmentId, submissionId } = params;
 
     const [grades, setGrades] = useState<Record<string, number>>({});
@@ -89,11 +91,12 @@ export default function GradeSubmission() {
         onSuccess: () => {
             queryClient.invalidateQueries({ queryKey: ['assessment-submissions', assessmentId] });
             queryClient.invalidateQueries({ queryKey: ['submission', submissionId] });
+            showToast('Grade saved successfully!', 'success');
             router.push(`/teacher/assessments/${assessmentId}`);
         },
         onError: (error) => {
             console.error('Error grading submission:', error);
-            alert('Failed to grade submission');
+            showToast('Failed to grade submission', 'error');
         }
     });
 
@@ -111,11 +114,20 @@ export default function GradeSubmission() {
     };
 
     const handleSave = () => {
-        const gradedAnswers = Object.entries(grades).map(([questionId, marks]) => ({
-            questionId,
-            marks
-        }));
-        gradeMutation.mutate({ gradedAnswers, feedback });
+        showConfirm({
+            title: 'Save Grade',
+            message: `Are you sure you want to save this grade? The student will receive ${currentTotalMarks} out of ${totalPoints} marks.`,
+            confirmText: 'Save Grade',
+            cancelText: 'Cancel',
+            type: 'info',
+            onConfirm: () => {
+                const gradedAnswers = Object.entries(grades).map(([questionId, marks]) => ({
+                    questionId,
+                    marks
+                }));
+                gradeMutation.mutate({ gradedAnswers, feedback });
+            }
+        });
     };
 
     if (isLoading || !assessment) {

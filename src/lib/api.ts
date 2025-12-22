@@ -15,7 +15,10 @@ api.interceptors.request.use(
     (config) => {
         const token = localStorage.getItem('token');
         if (token) {
+            console.log('Attaching token to request:', config.url);
             config.headers.Authorization = `Bearer ${token}`;
+        } else {
+            console.log('No token found in localStorage for request:', config.url);
         }
         return config;
     },

@@ -11,7 +11,6 @@ export default function LoginPage() {
   const [formData, setFormData] = useState({
     email: '',
     password: '',
-    userType: 'admin' as 'admin' | 'teacher' | 'student' | 'org_admin',
   });
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
@@ -71,23 +70,6 @@ export default function LoginPage() {
               {error}
             </div>
           )}
-
-          <div>
-            <label htmlFor="userType" className="block text-sm font-medium text-gray-700 mb-2">
-              Login as
-            </label>
-            <select
-              id="userType"
-              value={formData.userType}
-              onChange={(e) => setFormData({ ...formData, userType: e.target.value as any })}
-              className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent outline-none transition"
-            >
-              <option value="admin">Platform Admin</option>
-              <option value="org_admin">Organization Admin</option>
-              <option value="teacher">Teacher</option>
-              <option value="student">Student</option>
-            </select>
-          </div>
 
           <div>
             <label htmlFor="email" className="block text-sm font-medium text-gray-700 mb-2">

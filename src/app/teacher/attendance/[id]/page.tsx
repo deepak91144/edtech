@@ -4,11 +4,13 @@ import { useState, useEffect } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import api from '@/lib/api';
 import { useParams, useRouter } from 'next/navigation';
+import { useToast } from '@/hooks/useToast';
 
 export default function ClassAttendance() {
     const params = useParams();
     const router = useRouter();
     const queryClient = useQueryClient();
+    const { showToast } = useToast();
     const classId = params.id as string;
     const [date, setDate] = useState(new Date().toISOString().split('T')[0]);
     const [attendanceData, setAttendanceData] = useState<Record<string, string>>({});
@@ -56,11 +58,11 @@ export default function ClassAttendance() {
         },
         onSuccess: () => {
             queryClient.invalidateQueries({ queryKey: ['attendance', classId, date] });
-            alert('Attendance saved successfully!');
+            showToast('Attendance saved successfully!', 'success');
         },
         onError: (error) => {
             console.error('Error saving attendance:', error);
-            alert('Failed to save attendance.');
+            showToast('Failed to save attendance.', 'error');
         }
     });
 
@@ -150,12 +152,12 @@ export default function ClassAttendance() {
                                                     key={status}
                                                     onClick={() => handleStatusChange(student._id, status)}
                                                     className={`px-4 py-2 rounded-lg text-sm font-medium capitalize transition-colors ${attendanceData[student._id] === status
-                                                            ? status === 'present'
-                                                                ? 'bg-green-100 text-green-700 border-2 border-green-500'
-                                                                : status === 'absent'
-                                                                    ? 'bg-red-100 text-red-700 border-2 border-red-500'
-                                                                    : 'bg-gray-200 text-gray-700 border-2 border-gray-500'
-                                                            : 'bg-gray-50 text-gray-600 hover:bg-gray-100 border border-transparent'
+                                                        ? status === 'present'
+                                                            ? 'bg-green-100 text-green-700 border-2 border-green-500'
+                                                            : status === 'absent'
+                                                                ? 'bg-red-100 text-red-700 border-2 border-red-500'
+                                                                : 'bg-gray-200 text-gray-700 border-2 border-gray-500'
+                                                        : 'bg-gray-50 text-gray-600 hover:bg-gray-100 border border-transparent'
                                                         }`}
                                                 >
                                                     {status === 'notTaken' ? 'Not Taken' : status}

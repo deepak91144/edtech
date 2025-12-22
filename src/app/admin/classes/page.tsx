@@ -8,14 +8,11 @@ export default function AdminClasses() {
     const { user } = useAuthStore();
 
     const { data: classes, isLoading } = useQuery({
-        queryKey: ['org-classes', user?.organizationId],
+        queryKey: ['admin-classes'],
         queryFn: async () => {
-            // We can use the existing endpoint if we have the org ID
-            if (!user?.organizationId) return [];
-            const response = await api.get(`/organizations/${user.organizationId}/classes`);
+            const response = await api.get('/admin/classes');
             return response.data.classes;
         },
-        enabled: !!user?.organizationId,
     });
 
     return (
@@ -33,7 +30,11 @@ export default function AdminClasses() {
                 </button>
             </div>
 
-            {!classes || classes.length === 0 ? (
+            {isLoading ? (
+                <div className="flex justify-center items-center h-64">
+                    <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-indigo-600"></div>
+                </div>
+            ) : !classes || classes.length === 0 ? (
                 <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-12 text-center">
                     <div className="w-16 h-16 bg-indigo-50 rounded-full flex items-center justify-center mx-auto mb-4">
                         <svg className="w-8 h-8 text-indigo-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -46,16 +47,40 @@ export default function AdminClasses() {
             ) : (
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                     {classes.map((cls: any) => (
-                        <div key={cls._id} className="bg-white rounded-xl shadow-sm border border-gray-100 p-6">
-                            <h3 className="text-lg font-semibold text-gray-900">{cls.name}</h3>
-                            <div className="mt-4 space-y-2 text-sm text-gray-600">
-                                <div className="flex justify-between">
-                                    <span>Students:</span>
-                                    <span className="font-medium">{cls.studentIds?.length || 0}</span>
+                        <div key={cls._id} className="bg-white rounded-xl shadow-sm border border-gray-100 p-6 hover:shadow-md transition-shadow">
+                            <div className="flex items-start justify-between mb-3">
+                                <h3 className="text-lg font-semibold text-gray-900">{cls.name}</h3>
+                            </div>
+
+                            {cls.organizationId && (
+                                <div className="mb-4">
+                                    <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-indigo-100 text-indigo-800 border border-indigo-200">
+                                        <svg className="w-3 h-3 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
+                                        </svg>
+                                        {cls.organizationId.name}
+                                    </span>
                                 </div>
-                                <div className="flex justify-between">
-                                    <span>Teachers:</span>
-                                    <span className="font-medium">{cls.teacherIds?.length || 0}</span>
+                            )}
+
+                            <div className="space-y-2 text-sm text-gray-600">
+                                <div className="flex justify-between items-center">
+                                    <span className="flex items-center">
+                                        <svg className="w-4 h-4 mr-1.5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z" />
+                                        </svg>
+                                        Students
+                                    </span>
+                                    <span className="font-medium text-gray-900">{cls.studentCount || 0}</span>
+                                </div>
+                                <div className="flex justify-between items-center">
+                                    <span className="flex items-center">
+                                        <svg className="w-4 h-4 mr-1.5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+                                        </svg>
+                                        Teachers
+                                    </span>
+                                    <span className="font-medium text-gray-900">{cls.teacherCount || 0}</span>
                                 </div>
                             </div>
                         </div>

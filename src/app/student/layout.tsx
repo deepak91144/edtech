@@ -4,6 +4,8 @@ import { useAuthStore } from '@/stores/authStore';
 import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import Sidebar from '@/components/Sidebar';
+import { useQuery } from '@tanstack/react-query';
+import api from '@/lib/api';
 
 
 
@@ -29,6 +31,27 @@ export default function StudentLayout({
             }
         }
     }, [isAuthenticated, user, router, mounted]);
+
+    // Fetch unread announcement count - must be before any conditional returns
+    const { data: unreadData } = useQuery({
+        queryKey: ['unread-announcements-count'],
+        queryFn: async () => {
+            const response = await api.get('/announcements/unread-count');
+            return response.data;
+        },
+        refetchInterval: 30000, // Refresh every 30 seconds
+        enabled: isAuthenticated && user?.role === 'student'
+    });
+
+    // Fetch user details for organization name
+    const { data: userDetails } = useQuery({
+        queryKey: ['user-details-with-org'],
+        queryFn: async () => {
+            const response = await api.get('/auth/me');
+            return response.data.user;
+        },
+        enabled: isAuthenticated && user?.role === 'student'
+    });
 
     if (!mounted) return null;
 
@@ -56,8 +79,27 @@ export default function StudentLayout({
             ),
         },
         {
+            name: 'Library',
+            href: '/student/library',
+            icon: (
+                <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 7v10a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-6l-2-2H5a2 2 0 00-2 2z" />
+                </svg>
+            ),
+        },
+        {
+            name: 'Live Classes',
+            href: '/student/live-classes',
+            icon: (
+                <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z" />
+                </svg>
+            ),
+        },
+        {
             name: 'Announcements',
             href: '/student/announcements',
+            badge: unreadData?.count || 0,
             icon: (
                 <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M11 5.882V19.24a1.76 1.76 0 01-3.417.592l-2.147-6.15M18 13a3 3 0 100-6M5.436 13.683A4.001 4.001 0 017 6h1.832c4.1 0 7.625-1.234 9.168-3v14c-1.543-1.766-5.067-3-9.168-3H7a3.988 3.988 0 01-1.564-.317z" />
@@ -86,7 +128,7 @@ export default function StudentLayout({
 
     return (
         <div className="min-h-screen bg-gray-50 flex">
-            <Sidebar title="Student Portal" titleColor="text-blue-600" items={navigation} />
+            <Sidebar title="Student Portal" titleColor="text-blue-600" items={navigation} organizationName={userDetails?.organizationName} />
             <main className="flex-1 ml-72 p-8">{children}</main>
         </div>
     );
