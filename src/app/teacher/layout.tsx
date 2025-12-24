@@ -70,6 +70,15 @@ export default function TeacherLayout({
             ),
         },
         {
+            name: 'Notes',
+            href: '/teacher/notes',
+            icon: (
+                <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+                </svg>
+            ),
+        },
+        {
             name: 'My Students',
             href: '/teacher/students',
             icon: (
@@ -151,13 +160,15 @@ export default function TeacherLayout({
         <div className="min-h-screen bg-gray-50 flex">
             <Sidebar title="Teacher Portal" titleColor="text-green-600" items={navigation} organizationName={orgName} />
             <main className="flex-1 ml-72 p-8">
-                {/* Temporary Debug Info */}
-                {!userDetails?.organizationName && !userDetails?.organization?.name && (
-                    <div className="mb-4 p-2 bg-red-100 text-red-700 text-xs rounded border border-red-200">
-                        Debug: Organization data missing. User Details: {JSON.stringify(userDetails || 'loading')}
-                    </div>
-                )}
-                {children}
+                <div className="max-w-[95%] mx-auto">
+                    {/* Temporary Debug Info */}
+                    {!userDetails?.organizationName && !userDetails?.organization?.name && (
+                        <div className="mb-4 p-2 bg-red-100 text-red-700 text-xs rounded border border-red-200">
+                            Debug: Organization data missing. User Details: {JSON.stringify(userDetails || 'loading')}
+                        </div>
+                    )}
+                    {children}
+                </div>
             </main>
         </div>
     );

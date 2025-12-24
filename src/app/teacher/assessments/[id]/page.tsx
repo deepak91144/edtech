@@ -128,7 +128,7 @@ export default function AssessmentDetails() {
     const displayQuestions = isEditing ? editedQuestions : assessment.questions;
 
     return (
-        <div className="max-w-7xl mx-auto space-y-8">
+        <div className="space-y-8">
             {/* Assessment Header */}
             <div className="bg-white p-8 rounded-xl shadow-sm border border-gray-100">
                 <div className="flex justify-between items-start">

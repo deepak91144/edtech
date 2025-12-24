@@ -70,6 +70,15 @@ export default function StudentLayout({
             ),
         },
         {
+            name: 'Notes',
+            href: '/student/notes',
+            icon: (
+                <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+                </svg>
+            ),
+        },
+        {
             name: 'My Classes',
             href: '/student/classes',
             icon: (
@@ -129,7 +138,11 @@ export default function StudentLayout({
     return (
         <div className="min-h-screen bg-gray-50 flex">
             <Sidebar title="Student Portal" titleColor="text-blue-600" items={navigation} organizationName={userDetails?.organizationName} />
-            <main className="flex-1 ml-72 p-8">{children}</main>
+            <main className="flex-1 ml-72 p-8">
+                <div className="max-w-[95%] mx-auto">
+                    {children}
+                </div>
+            </main>
         </div>
     );
 }

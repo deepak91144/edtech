@@ -178,7 +178,7 @@ export default function TeacherAttendance() {
     const classWiseStats = getClassWiseStats();
 
     return (
-        <div className="max-w-[95%] mx-auto pb-20 px-4 space-y-8">
+        <div className="pb-20 space-y-8">
             {/* Header with Take Attendance Button */}
             <div className="flex items-center justify-between">
                 <div>

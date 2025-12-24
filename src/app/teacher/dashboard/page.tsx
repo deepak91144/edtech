@@ -70,7 +70,7 @@ export default function TeacherDashboard() {
     }
 
     return (
-        <div className="max-w-[95%] mx-auto space-y-8">
+        <div className="space-y-8">
             {/* Hero Section */}
             <div className="relative overflow-hidden rounded-3xl bg-gradient-to-r from-emerald-600 to-teal-600 p-8 text-white shadow-xl">
                 <div className="relative z-10">

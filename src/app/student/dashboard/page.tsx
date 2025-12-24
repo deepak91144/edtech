@@ -61,7 +61,7 @@ export default function StudentDashboard() {
     }
 
     return (
-        <div className="max-w-[95%] mx-auto pb-20 space-y-8">
+        <div className="pb-20 space-y-8">
             {/* Hero Section */}
             <div className="relative overflow-hidden rounded-3xl bg-gradient-to-r from-blue-600 to-indigo-600 p-8 text-white shadow-xl">
                 <div className="relative z-10">

@@ -295,7 +295,7 @@ export default function TeacherAnnouncements() {
     }
 
     return (
-        <div className="max-w-[95%] mx-auto">
+        <div>
             <div className="flex justify-between items-center mb-8">
                 <div>
                     <h1 className="text-3xl font-bold text-gray-900">Announcements</h1>
@@ -489,8 +489,8 @@ export default function TeacherAnnouncements() {
                                 key={ann._id}
                                 onClick={() => setSelectedAnnouncement(ann)}
                                 className={`group relative rounded-xl border-2 hover:shadow-xl hover:scale-105 transition-all duration-300 p-5 flex flex-col gap-3 cursor-pointer ${isUnread(ann)
-                                        ? 'bg-gradient-to-br from-green-50 via-white to-green-100/50 border-green-400 shadow-lg shadow-green-100/50 hover:border-green-600'
-                                        : 'bg-gradient-to-br from-white via-white to-green-50/30 border-gray-200 hover:border-green-500'
+                                    ? 'bg-gradient-to-br from-green-50 via-white to-green-100/50 border-green-400 shadow-lg shadow-green-100/50 hover:border-green-600'
+                                    : 'bg-gradient-to-br from-white via-white to-green-50/30 border-gray-200 hover:border-green-500'
                                     }`}
                             >
                                 {/* Unread Badge */}
