@@ -35,7 +35,7 @@ export default function OrganizationPage() {
     const organizations: Organization[] = data?.organizations || [];
 
     return (
-        <div className="max-w-7xl mx-auto">
+        <div>
             <div className="mb-8 flex items-center justify-between">
                 <div>
                     <h1 className="text-3xl font-bold text-gray-900">My Organizations</h1>

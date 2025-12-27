@@ -6,6 +6,7 @@ import { useRouter } from 'next/navigation';
 import api from '@/lib/api';
 import { useAuthStore } from '@/stores/authStore';
 import { useToast } from '@/hooks/useToast';
+import Modal from '@/components/Modal';
 
 export default function AdminStudents() {
     const router = useRouter();
@@ -20,7 +21,12 @@ export default function AdminStudents() {
         email: '',
         password: '',
         organizationId: '',
-        classId: ''
+        classId: '',
+        phoneNumber: '',
+        address: '',
+        guardianName: '',
+        guardianPhone: '',
+        guardianRelationship: ''
     });
 
     // Fetch Students from all organizations owned by the org_admin
@@ -58,9 +64,13 @@ export default function AdminStudents() {
             // 1. Create Student
             const userResponse = await api.post(`/organizations/${data.organizationId}/users`, {
                 name: data.name,
-                email: data.email,
                 password: data.password,
-                role: 'student'
+                role: 'student',
+                phoneNumber: data.phoneNumber,
+                address: data.address,
+                guardianName: data.guardianName,
+                guardianPhone: data.guardianPhone,
+                guardianRelationship: data.guardianRelationship
             });
             const newStudent = userResponse.data.user;
 
@@ -80,7 +90,12 @@ export default function AdminStudents() {
                 email: '',
                 password: '',
                 organizationId: '',
-                classId: ''
+                classId: '',
+                phoneNumber: '',
+                address: '',
+                guardianName: '',
+                guardianPhone: '',
+                guardianRelationship: ''
             });
             showToast('Student invited successfully', 'success');
         },
@@ -99,7 +114,7 @@ export default function AdminStudents() {
     };
 
     return (
-        <div className="max-w-7xl mx-auto">
+        <div>
             <div className="flex justify-between items-center mb-8">
                 <div>
                     <h1 className="text-3xl font-bold text-gray-900">Students</h1>
@@ -196,11 +211,15 @@ export default function AdminStudents() {
 
             {/* Invite Student Modal */}
             {isInviteModalOpen && (
-                <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
-                    <div className="bg-white rounded-xl p-6 w-full max-w-md">
-                        <h2 className="text-xl font-bold mb-4">Invite Student</h2>
-                        <form onSubmit={handleInviteSubmit}>
-                            <div className="space-y-4">
+                <Modal
+                    isOpen={isInviteModalOpen}
+                    onClose={() => setIsInviteModalOpen(false)}
+                    title="Invite Student"
+                    maxWidth="max-w-2xl"
+                >
+                    <form onSubmit={handleInviteSubmit}>
+                        <div className="space-y-4">
+                            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                                 <div>
                                     <label className="block text-sm font-medium text-gray-700 mb-1">Full Name</label>
                                     <input
@@ -221,6 +240,9 @@ export default function AdminStudents() {
                                         required
                                     />
                                 </div>
+                            </div>
+
+                            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                                 <div>
                                     <label className="block text-sm font-medium text-gray-700 mb-1">Password</label>
                                     <input
@@ -232,8 +254,63 @@ export default function AdminStudents() {
                                         minLength={6}
                                     />
                                 </div>
+                                <div>
+                                    <label className="block text-sm font-medium text-gray-700 mb-1">Phone Number</label>
+                                    <input
+                                        type="tel"
+                                        value={inviteForm.phoneNumber}
+                                        onChange={(e) => setInviteForm({ ...inviteForm, phoneNumber: e.target.value })}
+                                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
+                                    />
+                                </div>
+                            </div>
 
-                                {/* Organization Dropdown */}
+                            <div>
+                                <label className="block text-sm font-medium text-gray-700 mb-1">Address</label>
+                                <textarea
+                                    value={inviteForm.address}
+                                    onChange={(e) => setInviteForm({ ...inviteForm, address: e.target.value })}
+                                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
+                                    rows={2}
+                                />
+                            </div>
+
+                            <div className="border-t border-gray-100 pt-4 mt-4">
+                                <h3 className="text-sm font-semibold text-gray-900 mb-3">Guardian Information</h3>
+                                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                    <div>
+                                        <label className="block text-sm font-medium text-gray-700 mb-1">Guardian Name</label>
+                                        <input
+                                            type="text"
+                                            value={inviteForm.guardianName}
+                                            onChange={(e) => setInviteForm({ ...inviteForm, guardianName: e.target.value })}
+                                            className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
+                                        />
+                                    </div>
+                                    <div>
+                                        <label className="block text-sm font-medium text-gray-700 mb-1">Guardian Phone</label>
+                                        <input
+                                            type="tel"
+                                            value={inviteForm.guardianPhone}
+                                            onChange={(e) => setInviteForm({ ...inviteForm, guardianPhone: e.target.value })}
+                                            className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
+                                        />
+                                    </div>
+                                    <div className="md:col-span-2">
+                                        <label className="block text-sm font-medium text-gray-700 mb-1">Relationship to Guardian</label>
+                                        <input
+                                            type="text"
+                                            value={inviteForm.guardianRelationship}
+                                            onChange={(e) => setInviteForm({ ...inviteForm, guardianRelationship: e.target.value })}
+                                            className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
+                                            placeholder="e.g. Father, Mother, etc."
+                                        />
+                                    </div>
+                                </div>
+                            </div>
+
+                            {/* Organization Dropdown */}
+                            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                                 <div>
                                     <label className="block text-sm font-medium text-gray-700 mb-1">Organization (Optional)</label>
                                     <select
@@ -264,26 +341,26 @@ export default function AdminStudents() {
                                     </select>
                                 </div>
                             </div>
+                        </div>
 
-                            <div className="flex justify-end gap-3 mt-6">
-                                <button
-                                    type="button"
-                                    onClick={() => setIsInviteModalOpen(false)}
-                                    className="px-4 py-2 text-gray-600 hover:text-gray-800"
-                                >
-                                    Cancel
-                                </button>
-                                <button
-                                    type="submit"
-                                    disabled={inviteStudentMutation.isPending}
-                                    className="bg-indigo-600 text-white px-4 py-2 rounded-lg hover:bg-indigo-700"
-                                >
-                                    {inviteStudentMutation.isPending ? 'Inviting...' : 'Invite Student'}
-                                </button>
-                            </div>
-                        </form>
-                    </div>
-                </div>
+                        <div className="flex justify-end gap-3 mt-6">
+                            <button
+                                type="button"
+                                onClick={() => setIsInviteModalOpen(false)}
+                                className="px-4 py-2 text-gray-600 hover:text-gray-800"
+                            >
+                                Cancel
+                            </button>
+                            <button
+                                type="submit"
+                                disabled={inviteStudentMutation.isPending}
+                                className="bg-indigo-600 text-white px-4 py-2 rounded-lg hover:bg-indigo-700"
+                            >
+                                {inviteStudentMutation.isPending ? 'Inviting...' : 'Invite Student'}
+                            </button>
+                        </div>
+                    </form>
+                </Modal>
             )}
         </div>
     );

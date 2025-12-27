@@ -4,9 +4,13 @@ import { useState, useMemo } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import api from '@/lib/api';
 import { useAuthStore } from '@/stores/authStore';
+import ConferenceRoom from '@/components/live/ConferenceRoom';
 
 export default function StudentLiveClasses() {
     const { user } = useAuthStore();
+
+    // Active Meeting State
+    const [activeLiveClass, setActiveLiveClass] = useState<any>(null);
 
     // Fetch student's live classes
     const { data: liveClasses, isLoading } = useQuery({
@@ -20,8 +24,6 @@ export default function StudentLiveClasses() {
     // Search and Filter State
     const [searchTerm, setSearchTerm] = useState('');
     const [filterDate, setFilterDate] = useState('');
-
-
 
     // Filtered live classes
     const filteredLiveClasses = useMemo(() => {
@@ -44,6 +46,26 @@ export default function StudentLiveClasses() {
 
     return (
         <div className="max-w-[95%] mx-auto pb-20 space-y-8">
+            {/* Embedded Live Class Overlay */}
+            {activeLiveClass && (
+                <div className="fixed inset-0 z-50 bg-black flex flex-col">
+                    <div className="bg-gray-900 border-b border-gray-800 p-4 flex justify-between items-center text-white">
+                        <div>
+                            <h2 className="text-xl font-bold">{activeLiveClass.title}</h2>
+                            <p className="text-sm text-gray-400">
+                                Class: {activeLiveClass.classId?.name} • Teacher: {activeLiveClass.teacherId?.name}
+                            </p>
+                        </div>
+                    </div>
+                    <div className="flex-1 w-full relative">
+                        <ConferenceRoom
+                            roomId={activeLiveClass.liveLink}
+                            onLeave={() => setActiveLiveClass(null)}
+                        />
+                    </div>
+                </div>
+            )}
+
             <div className="mb-8">
                 <h1 className="text-3xl font-bold text-gray-900">Live Classes</h1>
                 <p className="text-gray-600 mt-2">Join active live class sessions</p>
@@ -198,10 +220,8 @@ export default function StudentLiveClasses() {
                                                     </div>
                                                 </button>
                                             ) : (
-                                                <a
-                                                    href={`/live/${liveClass.liveLink}`}
-                                                    target="_blank"
-                                                    rel="noopener noreferrer"
+                                                <button
+                                                    onClick={() => setActiveLiveClass(liveClass)}
                                                     className="block w-full text-center px-4 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 transition font-medium"
                                                 >
                                                     <div className="flex items-center justify-center gap-2">
@@ -211,7 +231,7 @@ export default function StudentLiveClasses() {
                                                         </svg>
                                                         Join Live Class
                                                     </div>
-                                                </a>
+                                                </button>
                                             )}
                                         </div>
                                     </div>

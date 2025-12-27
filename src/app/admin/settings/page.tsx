@@ -6,7 +6,7 @@ export default function AdminSettings() {
     const { user } = useAuthStore();
 
     return (
-        <div className="max-w-7xl mx-auto">
+        <div>
             <div className="mb-8">
                 <h1 className="text-3xl font-bold text-gray-900">Settings</h1>
                 <p className="text-gray-600 mt-2">Manage your organization settings</p>

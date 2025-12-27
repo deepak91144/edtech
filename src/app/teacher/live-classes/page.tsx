@@ -5,6 +5,7 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import api from '@/lib/api';
 import { useAuthStore } from '@/stores/authStore';
 import { useToast } from '@/hooks/useToast';
+import ConferenceRoom from '@/components/live/ConferenceRoom';
 
 export default function TeacherLiveClasses() {
     const { user } = useAuthStore();
@@ -20,6 +21,9 @@ export default function TeacherLiveClasses() {
         startTime: '',
         endTime: ''
     });
+
+    // Active Meeting State
+    const [activeLiveClass, setActiveLiveClass] = useState<any>(null);
 
     // Filter State
     const [searchTerm, setSearchTerm] = useState('');
@@ -103,6 +107,7 @@ export default function TeacherLiveClasses() {
 
     // Filter logic
     const filteredLiveClasses = useMemo(() => {
+        console.log("liveClasses", liveClasses);
         if (!liveClasses) return [];
 
         return liveClasses.filter((cls: any) => {
@@ -174,13 +179,13 @@ export default function TeacherLiveClasses() {
     useEffect(() => {
         if (isCreateModalOpen && !liveClassForm.startTime) {
             const now = new Date();
-            const startTime = new Date(now.getTime());
-            const endTime = new Date(now.getTime() + 30 * 60000); // 30 minutes later
+            const startT = new Date(now.getTime());
+            const endT = new Date(now.getTime() + 30 * 60000); // 30 minutes later
 
             setLiveClassForm(prev => ({
                 ...prev,
-                startTime: toLocalISOString(startTime),
-                endTime: toLocalISOString(endTime)
+                startTime: toLocalISOString(startT),
+                endTime: toLocalISOString(endT)
             }));
         }
     }, [isCreateModalOpen]);
@@ -207,6 +212,29 @@ export default function TeacherLiveClasses() {
 
     return (
         <div>
+            {/* Embedded Live Class Overlay */}
+            {activeLiveClass && (
+                <div className="fixed inset-0 z-50 bg-black flex flex-col">
+                    <div className="bg-gray-900 border-b border-gray-800 p-4 flex justify-between items-center text-white">
+                        <div>
+                            <h2 className="text-xl font-bold">{activeLiveClass.title}</h2>
+                            <p className="text-sm text-gray-400">Class: {activeLiveClass.classId?.name}</p>
+                        </div>
+                        {/* 
+                            Note: The actual leave mechanism in ConferenceRoom is 'Host Leave'. 
+                            We pass onLeave here to clean up the local state after the room is left.
+                            The ConferenceRoom inner component handles the HMS leave action.
+                        */}
+                    </div>
+                    <div className="flex-1 w-full relative">
+                        <ConferenceRoom
+                            roomId={activeLiveClass.liveLink}
+                            onLeave={() => setActiveLiveClass(null)}
+                        />
+                    </div>
+                </div>
+            )}
+
             <div className="flex justify-between items-center mb-8">
                 <div>
                     <h1 className="text-3xl font-bold text-gray-900">Live Classes</h1>
@@ -341,10 +369,8 @@ export default function TeacherLiveClasses() {
                                         </div>
                                     </div>
 
-                                    <a
-                                        href={`/live/${liveClass.liveLink}`}
-                                        target="_blank"
-                                        rel="noopener noreferrer"
+                                    <button
+                                        onClick={() => setActiveLiveClass(liveClass)}
                                         className="block w-full text-center px-4 py-2.5 bg-green-600 text-white rounded-lg hover:bg-green-700 transition font-medium shadow-sm hover:shadow-md mt-3"
                                     >
                                         <div className="flex items-center justify-center gap-2">
@@ -353,7 +379,7 @@ export default function TeacherLiveClasses() {
                                             </svg>
                                             Start Class
                                         </div>
-                                    </a>
+                                    </button>
                                 </div>
                             </div>
                         ))}
@@ -363,7 +389,7 @@ export default function TeacherLiveClasses() {
 
             {/* Create Live Class Modal */}
             {isCreateModalOpen && (
-                <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+                <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-[40]">
                     <div className="bg-white rounded-xl p-6 w-full max-w-md">
                         <h2 className="text-xl font-bold mb-4">Create Live Class</h2>
                         <form onSubmit={handleSubmit}>

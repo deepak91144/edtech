@@ -6,11 +6,13 @@ import { useAuthStore } from '@/stores/authStore';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import api from '@/lib/api';
 import { useToast } from '@/hooks/useToast';
+import { jsPDF } from 'jspdf';
+import Modal from '@/components/Modal';
 
 export default function TeacherManagePage() {
     const params = useParams();
     const router = useRouter();
-    const { token } = useAuthStore();
+    const { token, user } = useAuthStore();
     const queryClient = useQueryClient();
     const { showToast } = useToast();
     const [activeTab, setActiveTab] = useState('details');
@@ -24,7 +26,21 @@ export default function TeacherManagePage() {
         email: '',
         isActive: true,
         password: '', // Only if changing
+        salary: ''
     });
+
+    const [isAssignSubjectModalOpen, setIsAssignSubjectModalOpen] = useState(false);
+    const [assignSubjectData, setAssignSubjectData] = useState<{
+        organizationId: string;
+        classId: string;
+        subjectIds: string[];
+    }>({
+        organizationId: '',
+        classId: '',
+        subjectIds: []
+    });
+
+    const [isSubjectDropdownOpen, setIsSubjectDropdownOpen] = useState(false);
 
     // Fetch Teacher Details
     const { data: teacher, isLoading: teacherLoading, error: teacherError } = useQuery({
@@ -43,7 +59,8 @@ export default function TeacherManagePage() {
                 name: teacher.name,
                 email: teacher.email,
                 isActive: teacher.isActive,
-                password: ''
+                password: '',
+                salary: teacher.salary || ''
             });
         }
     }, [teacher]);
@@ -101,6 +118,68 @@ export default function TeacherManagePage() {
         }
     });
 
+    // Fetch Organizations for Dropdown (Admin's organizations)
+    const { data: allOrganizations } = useQuery({
+        queryKey: ['admin-organizations'],
+        queryFn: async () => {
+            const response = await api.get('/admin/organizations');
+            return response.data.organizations;
+        },
+        enabled: isAssignSubjectModalOpen
+    });
+
+    // Fetch Classes for Selected Organization in Modal
+    const { data: modalClasses } = useQuery({
+        queryKey: ['org-classes', assignSubjectData.organizationId],
+        queryFn: async () => {
+            const response = await api.get(`/organizations/${assignSubjectData.organizationId}/classes`);
+            return response.data.classes;
+        },
+        enabled: !!assignSubjectData.organizationId && isAssignSubjectModalOpen
+    });
+
+    // Fetch Subjects for Selected Class in Modal
+    const { data: classSubjects } = useQuery({
+        queryKey: ['class-subjects', assignSubjectData.classId],
+        queryFn: async () => {
+            const response = await api.get(`/classes/${assignSubjectData.classId}/subjects`);
+            return response.data.subjects;
+        },
+        enabled: !!assignSubjectData.classId && isAssignSubjectModalOpen,
+    });
+
+    const assignSubjectMutation = useMutation({
+        mutationFn: async ({ classId, subjectIds }: { classId: string, subjectIds: string[] }) => {
+            // 1. Ensure Teacher is in the Class
+            const cls = allClasses?.find((c: any) => c._id === classId);
+            const isTeacherInClass = cls?.teacherIds?.some((t: any) => t._id === teacherId);
+
+            if (!isTeacherInClass) {
+                // Assign teacher to class first
+                await api.post(`/classes/${classId}/teachers`, { teacherIds: [teacherId] });
+            }
+
+            // 2. Assign Subjects
+            const promises = subjectIds.map(subjectId =>
+                api.put(`/classes/${classId}/subjects/${subjectId}`, { teacherId })
+            );
+            await Promise.all(promises);
+        },
+        onSuccess: () => {
+            queryClient.invalidateQueries({ queryKey: ['teacher-subjects', teacherId] });
+            queryClient.invalidateQueries({ queryKey: ['org-classes', orgId] }); // In case teacher got assigned to class
+            setIsAssignSubjectModalOpen(false);
+            queryClient.invalidateQueries({ queryKey: ['teacher-subjects', teacherId] });
+            queryClient.invalidateQueries({ queryKey: ['org-classes', orgId] }); // In case teacher got assigned to class
+            setIsAssignSubjectModalOpen(false);
+            setAssignSubjectData({ organizationId: '', classId: '', subjectIds: [] });
+            showToast('Subjects assigned successfully', 'success');
+        },
+        onError: (error: any) => {
+            showToast(error.response?.data?.message || 'Failed to assign subjects', 'error');
+        }
+    });
+
     const unassignClassMutation = useMutation({
         mutationFn: async (classId: string) => {
             await api.delete(`/classes/${classId}/teachers/${teacherId}`);
@@ -132,7 +211,7 @@ export default function TeacherManagePage() {
     const assignedClassIds = allClasses?.filter((c: any) => c.teacherIds.some((t: any) => t._id === teacherId)).map((c: any) => c._id) || [];
 
     return (
-        <div className="p-8 max-w-6xl mx-auto">
+        <div className="w-full">
             <div className="flex items-center gap-4 mb-8">
                 <button
                     onClick={() => router.back()}
@@ -197,6 +276,16 @@ export default function TeacherManagePage() {
                                         className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
                                     />
                                 </div>
+                                <div>
+                                    <label className="block text-sm font-medium text-gray-700 mb-1">Base Salary (INR)</label>
+                                    <input
+                                        type="number"
+                                        value={formData.salary}
+                                        onChange={(e) => setFormData(prev => ({ ...prev, salary: e.target.value }))}
+                                        className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
+                                        placeholder="e.g. 50000"
+                                    />
+                                </div>
                                 <div className="flex items-center gap-3">
                                     <button
                                         type="button"
@@ -220,6 +309,64 @@ export default function TeacherManagePage() {
                                         {updateTeacherMutation.isPending ? 'Saving...' : 'Save Changes'}
                                     </button>
                                 </div>
+                            </div>
+
+                            <div className="pt-6 border-t border-gray-200 mt-6">
+                                <h3 className="text-md font-semibold mb-3">Documents</h3>
+                                <button
+                                    onClick={() => {
+                                        const doc = new jsPDF();
+
+                                        // Header
+                                        doc.setFontSize(22);
+                                        doc.text('OFFER LETTER', 105, 20, { align: 'center' });
+
+                                        doc.setFontSize(12);
+                                        doc.text(new Date().toLocaleDateString(), 160, 30);
+
+                                        // Organization Details
+                                        doc.setFontSize(14);
+                                        doc.text(teacher?.organizationId?.name || 'Organization Name', 20, 40);
+
+                                        // Salutation
+                                        doc.setFontSize(12);
+                                        doc.text(`Dear ${teacher.name},`, 20, 60);
+
+                                        // Body
+                                        const bodyText = `We are pleased to offer you the position of Teacher at ${teacher?.organizationId?.name || 'our organization'}. We believe your skills and experience will be an ideal fit for our team.
+
+As discussed, your starting base salary will be INR ${teacher.salary ? teacher.salary.toLocaleString() : '__________'} per annum.
+
+You will report to the Organization Administrator. We look forward to your acceptance of this offer and to a mutually beneficial relationship.
+
+Please sign below to accept this offer.`;
+
+                                        const splitText = doc.splitTextToSize(bodyText, 170);
+                                        doc.text(splitText, 20, 70);
+
+                                        // Signatures
+                                        doc.text('__________________________', 20, 150);
+                                        doc.text('Authorized Signatory', 20, 155);
+                                        doc.text(user?.name || 'Admin Signature', 20, 160);
+
+                                        doc.text('__________________________', 140, 150);
+                                        doc.text('Candidate Signature', 140, 155);
+
+                                        // Footer
+                                        doc.setFontSize(10);
+                                        doc.setTextColor(150);
+                                        doc.text('This is a computer generated document.', 105, 280, { align: 'center' });
+
+                                        doc.save(`Offer_Letter_${teacher.name.replace(/ /g, '_')}.pdf`);
+                                        showToast('Offer letter generated', 'success');
+                                    }}
+                                    className="flex items-center gap-2 bg-gray-900 text-white px-4 py-2 rounded-lg hover:bg-gray-800 transition-colors shadow-sm"
+                                >
+                                    <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                                    </svg>
+                                    Generate Offer Letter
+                                </button>
                             </div>
                         </div>
                     )}
@@ -269,7 +416,21 @@ export default function TeacherManagePage() {
 
                     {activeTab === 'subjects' && (
                         <div>
-                            <h2 className="text-lg font-semibold mb-4">Assigned Subjects</h2>
+                            <div className="flex justify-between items-center mb-4">
+                                <h2 className="text-lg font-semibold">Assigned Subjects</h2>
+                                <button
+                                    onClick={() => {
+                                        setAssignSubjectData(prev => ({ ...prev, organizationId: orgId }));
+                                        setIsAssignSubjectModalOpen(true);
+                                    }}
+                                    className="bg-indigo-600 text-white px-3 py-1.5 text-sm rounded-lg hover:bg-indigo-700 transition flex items-center gap-1"
+                                >
+                                    <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
+                                    </svg>
+                                    Assign Subject
+                                </button>
+                            </div>
                             {!assignedSubjects || assignedSubjects.length === 0 ? (
                                 <p className="text-gray-500">No subjects assigned directly to this teacher.</p>
                             ) : (
@@ -290,7 +451,6 @@ export default function TeacherManagePage() {
                                                 >
                                                     Manage Subject
                                                 </a>
-                                                {/* We could add Unassign button here but it requires PUT subject endpoint call */}
                                             </div>
                                         </div>
                                     ))}
@@ -305,6 +465,127 @@ export default function TeacherManagePage() {
                     )}
                 </div>
             </div>
+
+            {/* Assign Subject Modal */}
+            {isAssignSubjectModalOpen && (
+                <Modal
+                    isOpen={isAssignSubjectModalOpen}
+                    onClose={() => setIsAssignSubjectModalOpen(false)}
+                    title="Assign Subject"
+                    maxWidth="max-w-lg"
+                >
+                    <div className="space-y-4">
+                        {/* Organization Dropdown */}
+                        <div>
+                            <label className="block text-sm font-medium text-gray-700 mb-1">Organization</label>
+                            <select
+                                value={assignSubjectData.organizationId}
+                                onChange={(e) => setAssignSubjectData(prev => ({ ...prev, organizationId: e.target.value, classId: '', subjectIds: [] }))}
+                                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
+                            >
+                                <option value="">Select Organization</option>
+                                {allOrganizations?.map((org: any) => (
+                                    <option key={org._id} value={org._id}>{org.name}</option>
+                                ))}
+                            </select>
+                        </div>
+
+                        {/* Class Dropdown */}
+                        <div>
+                            <label className="block text-sm font-medium text-gray-700 mb-1">Class</label>
+                            <select
+                                value={assignSubjectData.classId}
+                                onChange={(e) => setAssignSubjectData(prev => ({ ...prev, classId: e.target.value, subjectIds: [] }))}
+                                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
+                                disabled={!assignSubjectData.organizationId}
+                            >
+                                <option value="">Select Class</option>
+                                {modalClasses?.map((cls: any) => (
+                                    <option key={cls._id} value={cls._id}>{cls.name}</option>
+                                ))}
+                            </select>
+                        </div>
+
+                        {/* Subject Multi-Select */}
+                        <div className="relative">
+                            <label className="block text-sm font-medium text-gray-700 mb-1">Subjects</label>
+                            <div className="relative">
+                                <button
+                                    type="button"
+                                    onClick={() => setIsSubjectDropdownOpen(!isSubjectDropdownOpen)}
+                                    className="w-full px-3 py-2 text-left bg-white border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 flex justify-between items-center"
+                                    disabled={!assignSubjectData.classId}
+                                >
+                                    <span className="truncate">
+                                        {assignSubjectData.subjectIds.length > 0
+                                            ? `${assignSubjectData.subjectIds.length} subjects selected`
+                                            : "Select Subjects"}
+                                    </span>
+                                    <svg className="w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
+                                    </svg>
+                                </button>
+
+                                {isSubjectDropdownOpen && (
+                                    <div className="absolute z-10 w-full mt-1 bg-white border border-gray-300 rounded-lg shadow-lg max-h-60 overflow-y-auto">
+                                        {classSubjects?.length > 0 ? (
+                                            classSubjects.map((subject: any) => (
+                                                <label key={subject._id} className="flex items-center px-4 py-2 hover:bg-gray-50 cursor-pointer">
+                                                    <input
+                                                        type="checkbox"
+                                                        checked={assignSubjectData.subjectIds.includes(subject._id)}
+                                                        onChange={(e) => {
+                                                            if (e.target.checked) {
+                                                                setAssignSubjectData(prev => ({
+                                                                    ...prev,
+                                                                    subjectIds: [...prev.subjectIds, subject._id]
+                                                                }));
+                                                            } else {
+                                                                setAssignSubjectData(prev => ({
+                                                                    ...prev,
+                                                                    subjectIds: prev.subjectIds.filter(id => id !== subject._id)
+                                                                }));
+                                                            }
+                                                        }}
+                                                        className="h-4 w-4 text-indigo-600 focus:ring-indigo-500 border-gray-300 rounded"
+                                                    />
+                                                    <span className="ml-2 text-sm text-gray-900">{subject.name}</span>
+                                                </label>
+                                            ))
+                                        ) : (
+                                            <div className="px-4 py-2 text-sm text-gray-500">No subjects available</div>
+                                        )}
+                                    </div>
+                                )}
+                            </div>
+                            {/* Overlay to close dropdown when clicking outside */}
+                            {isSubjectDropdownOpen && (
+                                <div
+                                    className="fixed inset-0 z-0"
+                                    onClick={() => setIsSubjectDropdownOpen(false)}
+                                ></div>
+                            )}
+                        </div>
+
+                        <div className="flex justify-end gap-3 mt-6">
+                            <button
+                                type="button"
+                                onClick={() => setIsAssignSubjectModalOpen(false)}
+                                className="px-4 py-2 text-gray-600 hover:text-gray-800"
+                            >
+                                Cancel
+                            </button>
+                            <button
+                                onClick={() => assignSubjectMutation.mutate({ classId: assignSubjectData.classId, subjectIds: assignSubjectData.subjectIds })}
+                                disabled={assignSubjectMutation.isPending || assignSubjectData.subjectIds.length === 0}
+                                className="bg-indigo-600 text-white px-4 py-2 rounded-lg hover:bg-indigo-700 disabled:opacity-50"
+                            >
+                                {assignSubjectMutation.isPending ? 'Assigning...' : 'Assign Subjects'}
+                            </button>
+                        </div>
+                    </div>
+                </Modal>
+            )}
         </div>
     );
 }

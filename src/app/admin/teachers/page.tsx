@@ -6,6 +6,7 @@ import { useRouter } from 'next/navigation';
 import api from '@/lib/api';
 import { useAuthStore } from '@/stores/authStore';
 import { useToast } from '@/hooks/useToast';
+import Modal from '@/components/Modal';
 
 export default function AdminTeachers() {
     const router = useRouter();
@@ -20,7 +21,10 @@ export default function AdminTeachers() {
         email: '',
         password: '',
         organizationId: '',
-        classId: ''
+        classId: '',
+        phoneNumber: '',
+        address: '',
+        salary: ''
     });
 
     // Fetch Teachers from all organizations owned by the org_admin
@@ -60,7 +64,10 @@ export default function AdminTeachers() {
                 name: data.name,
                 email: data.email,
                 password: data.password,
-                role: 'teacher'
+                role: 'teacher',
+                phoneNumber: data.phoneNumber,
+                address: data.address,
+                salary: data.salary ? Number(data.salary) : undefined
             });
             const newTeacher = userResponse.data.user;
 
@@ -80,7 +87,10 @@ export default function AdminTeachers() {
                 email: '',
                 password: '',
                 organizationId: '',
-                classId: ''
+                classId: '',
+                phoneNumber: '',
+                address: '',
+                salary: ''
             });
             showToast('Teacher invited successfully', 'success');
         },
@@ -99,7 +109,7 @@ export default function AdminTeachers() {
     };
 
     return (
-        <div className="max-w-7xl mx-auto">
+        <div>
             <div className="flex justify-between items-center mb-8">
                 <div>
                     <h1 className="text-3xl font-bold text-gray-900">Teachers</h1>
@@ -202,97 +212,130 @@ export default function AdminTeachers() {
                 </div>
             )}
 
-            {/* Invite Teacher Modal */}
             {isInviteModalOpen && (
-                <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
-                    <div className="bg-white rounded-xl p-6 w-full max-w-md">
-                        <h2 className="text-xl font-bold mb-4">Invite Teacher</h2>
-                        <form onSubmit={handleInviteSubmit}>
-                            <div className="space-y-4">
-                                <div>
-                                    <label className="block text-sm font-medium text-gray-700 mb-1">Full Name</label>
-                                    <input
-                                        type="text"
-                                        value={inviteForm.name}
-                                        onChange={(e) => setInviteForm({ ...inviteForm, name: e.target.value })}
-                                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
-                                        required
-                                    />
-                                </div>
-                                <div>
-                                    <label className="block text-sm font-medium text-gray-700 mb-1">Email Address</label>
-                                    <input
-                                        type="email"
-                                        value={inviteForm.email}
-                                        onChange={(e) => setInviteForm({ ...inviteForm, email: e.target.value })}
-                                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
-                                        required
-                                    />
-                                </div>
-                                <div>
-                                    <label className="block text-sm font-medium text-gray-700 mb-1">Password</label>
-                                    <input
-                                        type="password"
-                                        value={inviteForm.password}
-                                        onChange={(e) => setInviteForm({ ...inviteForm, password: e.target.value })}
-                                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
-                                        required
-                                        minLength={6}
-                                    />
-                                </div>
-
-                                {/* Organization Dropdown */}
-                                <div>
-                                    <label className="block text-sm font-medium text-gray-700 mb-1">Organization</label>
-                                    <select
-                                        value={inviteForm.organizationId}
-                                        onChange={(e) => setInviteForm({ ...inviteForm, organizationId: e.target.value, classId: '' })}
-                                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
-                                        required
-                                    >
-                                        <option value="">Select Organization</option>
-                                        {organizations?.map((org: any) => (
-                                            <option key={org._id} value={org._id}>{org.name}</option>
-                                        ))}
-                                    </select>
-                                </div>
-
-                                {/* Class Dropdown (Dependent on Org) */}
-                                <div>
-                                    <label className="block text-sm font-medium text-gray-700 mb-1">Assign to Class (Optional)</label>
-                                    <select
-                                        value={inviteForm.classId}
-                                        onChange={(e) => setInviteForm({ ...inviteForm, classId: e.target.value })}
-                                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
-                                        disabled={!inviteForm.organizationId}
-                                    >
-                                        <option value="">Select Class</option>
-                                        {classes?.map((cls: any) => (
-                                            <option key={cls._id} value={cls._id}>{cls.name}</option>
-                                        ))}
-                                    </select>
-                                </div>
+                <Modal
+                    isOpen={isInviteModalOpen}
+                    onClose={() => setIsInviteModalOpen(false)}
+                    title="Invite Teacher"
+                    maxWidth="max-w-2xl"
+                >
+                    <form onSubmit={handleInviteSubmit}>
+                        <div className="space-y-4">
+                            <div>
+                                <label className="block text-sm font-medium text-gray-700 mb-1">Full Name</label>
+                                <input
+                                    type="text"
+                                    value={inviteForm.name}
+                                    onChange={(e) => setInviteForm({ ...inviteForm, name: e.target.value })}
+                                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
+                                    required
+                                />
+                            </div>
+                            <div>
+                                <label className="block text-sm font-medium text-gray-700 mb-1">Email Address</label>
+                                <input
+                                    type="email"
+                                    value={inviteForm.email}
+                                    onChange={(e) => setInviteForm({ ...inviteForm, email: e.target.value })}
+                                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
+                                    required
+                                />
+                            </div>
+                            <div>
+                                <label className="block text-sm font-medium text-gray-700 mb-1">Password</label>
+                                <input
+                                    type="password"
+                                    value={inviteForm.password}
+                                    onChange={(e) => setInviteForm({ ...inviteForm, password: e.target.value })}
+                                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
+                                    required
+                                    minLength={6}
+                                />
                             </div>
 
-                            <div className="flex justify-end gap-3 mt-6">
-                                <button
-                                    type="button"
-                                    onClick={() => setIsInviteModalOpen(false)}
-                                    className="px-4 py-2 text-gray-600 hover:text-gray-800"
-                                >
-                                    Cancel
-                                </button>
-                                <button
-                                    type="submit"
-                                    disabled={inviteTeacherMutation.isPending}
-                                    className="bg-indigo-600 text-white px-4 py-2 rounded-lg hover:bg-indigo-700 disabled:opacity-50"
-                                >
-                                    {inviteTeacherMutation.isPending ? 'Inviting...' : 'Invite Teacher'}
-                                </button>
+                            <div>
+                                <label className="block text-sm font-medium text-gray-700 mb-1">Phone Number</label>
+                                <input
+                                    type="tel"
+                                    value={inviteForm.phoneNumber}
+                                    onChange={(e) => setInviteForm({ ...inviteForm, phoneNumber: e.target.value })}
+                                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
+                                />
                             </div>
-                        </form>
-                    </div>
-                </div>
+                            <div>
+                                <label className="block text-sm font-medium text-gray-700 mb-1">Address</label>
+                                <textarea
+                                    value={inviteForm.address}
+                                    onChange={(e) => setInviteForm({ ...inviteForm, address: e.target.value })}
+                                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
+                                    rows={3}
+                                />
+                            </div>
+
+                            <div>
+                                <label className="block text-sm font-medium text-gray-700 mb-1">
+                                    Base Salary (INR) <span className="text-gray-400 font-normal">(Optional)</span>
+                                </label>
+                                <input
+                                    type="number"
+                                    value={inviteForm.salary}
+                                    onChange={(e) => setInviteForm({ ...inviteForm, salary: e.target.value })}
+                                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none transition-all"
+                                    placeholder="e.g. 50000"
+                                />
+                            </div>
+
+                            {/* Organization Dropdown */}
+                            <div>
+                                <label className="block text-sm font-medium text-gray-700 mb-1">Organization</label>
+                                <select
+                                    value={inviteForm.organizationId}
+                                    onChange={(e) => setInviteForm({ ...inviteForm, organizationId: e.target.value, classId: '' })}
+                                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
+                                    required
+                                >
+                                    <option value="">Select Organization</option>
+                                    {organizations?.map((org: any) => (
+                                        <option key={org._id} value={org._id}>{org.name}</option>
+                                    ))}
+                                </select>
+                            </div>
+
+                            {/* Class Dropdown (Dependent on Org) */}
+                            <div>
+                                <label className="block text-sm font-medium text-gray-700 mb-1">Assign to Class (Optional)</label>
+                                <select
+                                    value={inviteForm.classId}
+                                    onChange={(e) => setInviteForm({ ...inviteForm, classId: e.target.value })}
+                                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
+                                    disabled={!inviteForm.organizationId}
+                                >
+                                    <option value="">Select Class</option>
+                                    {classes?.map((cls: any) => (
+                                        <option key={cls._id} value={cls._id}>{cls.name}</option>
+                                    ))}
+                                </select>
+                            </div>
+                        </div>
+
+                        <div className="flex justify-end gap-3 mt-6">
+                            <button
+                                type="button"
+                                onClick={() => setIsInviteModalOpen(false)}
+                                className="px-4 py-2 text-gray-600 hover:text-gray-800"
+                            >
+                                Cancel
+                            </button>
+                            <button
+                                type="submit"
+                                disabled={inviteTeacherMutation.isPending}
+                                className="bg-indigo-600 text-white px-4 py-2 rounded-lg hover:bg-indigo-700 disabled:opacity-50"
+                            >
+                                {inviteTeacherMutation.isPending ? 'Inviting...' : 'Invite Teacher'}
+                            </button>
+                        </div>
+                    </form>
+                </Modal>
             )}
         </div>
     );

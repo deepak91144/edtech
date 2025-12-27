@@ -21,6 +21,8 @@ export const metadata: Metadata = {
   description: "Multi-tenant learning management system",
 };
 
+import { HMSProvider } from "@/providers/HMSProvider";
+
 export default function RootLayout({
   children,
 }: Readonly<{
@@ -32,10 +34,12 @@ export default function RootLayout({
         className={`${geistSans.variable} ${geistMono.variable} antialiased`}
       >
         <QueryProvider>
-          <ToastProvider>
-            {children}
-            <ToastRenderer />
-          </ToastProvider>
+          <HMSProvider>
+            <ToastProvider>
+              {children}
+              <ToastRenderer />
+            </ToastProvider>
+          </HMSProvider>
         </QueryProvider>
       </body>
     </html>
