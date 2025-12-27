@@ -13,8 +13,13 @@ import {
     selectIsLocalAudioEnabled,
     selectIsLocalVideoEnabled,
     selectIsLocalScreenShared,
-    selectPeerScreenSharing // Added
+    selectPeerScreenSharing,
+
+    selectRoom,
+    useWhiteboard
 } from '@100mslive/react-sdk';
+import { Whiteboard } from '@100mslive/hms-whiteboard';
+import '@100mslive/hms-whiteboard/index.css';
 import api from '@/lib/api';
 import { useAuthStore } from '@/stores/authStore';
 import ChatBox from './ChatBox';
@@ -241,10 +246,46 @@ const Conference = ({ onLeave, title, className }: ConferenceProps) => {
     const isLocalScreenShared = useHMSStore(selectIsLocalScreenShared);
     const [isLeaving, setIsLeaving] = useState(false);
     const [isChatOpen, setIsChatOpen] = useState(false);
+    const { user } = useAuthStore(); // Use hook for reactivity
 
     // Find if anyone is sharing screen (Fixed: use selector)
     const screenSharingPeer = useHMSStore(selectPeerScreenSharing);
     const isAnyoneScreenSharing = !!screenSharingPeer;
+
+    // Recording State
+    const room = useHMSStore(selectRoom);
+    const isRecordingOn = room?.recording?.browser?.running || room?.recording?.server?.running || false;
+    const [isRecordingLoading, setIsRecordingLoading] = useState(false);
+
+    // Clear loading state when recording status actually changes
+    useEffect(() => {
+        setIsRecordingLoading(false);
+    }, [isRecordingOn]);
+
+
+    // Whiteboard State
+    // @ts-ignore - 'toggle' might be missing in some versions but present in others
+    const { open: isWhiteboardOpen, isOwner: isWhiteboardOwner, token: whiteboardToken, endpoint: whiteboardEndpoint, toggle: hookToggle } = useWhiteboard();
+
+    const handleToggleWhiteboard = async () => {
+        try {
+            if (hookToggle) {
+                await hookToggle();
+            } else {
+                // Fallback for versions where toggle is not returned
+                if (isWhiteboardOpen) {
+                    // @ts-ignore
+                    await hmsActions.interactivityCenter.whiteboard.close();
+                } else {
+                    // @ts-ignore
+                    await hmsActions.interactivityCenter.whiteboard.open();
+                }
+            }
+        } catch (error) {
+            console.error("Whiteboard Toggle Error:", error);
+            // alert("Failed to toggle whiteboard. Please ensure it is enabled in your Dashboard.");
+        }
+    };
 
     const toggleChat = () => setIsChatOpen((prev) => !prev);
 
@@ -266,6 +307,43 @@ const Conference = ({ onLeave, title, className }: ConferenceProps) => {
 
     const toggleScreenShare = async () => {
         await hmsActions.setScreenShareEnabled(!isLocalScreenShared);
+    };
+
+
+
+    const toggleRecording = async () => {
+        setIsRecordingLoading(true);
+        const browserRecording = room?.recording?.browser;
+        const serverRecording = room?.recording?.server;
+
+        console.log("Toggle Recording Clicked.", { isRecordingOn, browserRecording, serverRecording });
+
+        try {
+            if (isRecordingOn) {
+                if (browserRecording?.running) {
+                    console.log("Stopping Browser recording...");
+                    await hmsActions.stopRTMPAndRecording();
+                } else if (serverRecording?.running) {
+                    alert("This room is using Server-side recording (SFU). This type of recording is managed by the room template and cannot be stopped manually from the app. It will stop automatically when the class ends.");
+                } else {
+                    await hmsActions.stopRTMPAndRecording();
+                }
+            } else {
+                console.log("Starting Browser recording...");
+                await hmsActions.startRTMPOrRecording({
+                    record: true,
+                });
+            }
+        } catch (error: any) {
+            console.error("Failed to toggle recording:", error);
+            setIsRecordingLoading(false); // Clear on error
+            const msg = error.message || "Unknown error";
+            if (msg.includes("No stream running")) {
+                alert("Recording failed. Ensure 'Cloud Recording' is enabled in your template and storage is configured.");
+            } else {
+                alert(`Recording Error: ${msg}`);
+            }
+        }
     };
 
     const handleLeave = async () => {
@@ -312,9 +390,24 @@ const Conference = ({ onLeave, title, className }: ConferenceProps) => {
                     {className && <p className="text-gray-400 text-sm">{className}</p>}
                 </div>
                 <div className="flex items-center gap-4">
+                    {/* Recording Indicator */}
+                    {isRecordingLoading && (
+                        <div className="flex items-center gap-2 px-3 py-1 bg-gray-800 text-gray-400 rounded-full border border-gray-700 animate-pulse">
+                            <div className="w-2 h-2 rounded-full bg-gray-500 animate-bounce"></div>
+                            <span className="text-[10px] font-bold uppercase tracking-wider">
+                                {isRecordingOn ? 'Stopping...' : 'Starting...'}
+                            </span>
+                        </div>
+                    )}
+                    {isRecordingOn && !isRecordingLoading && (
+                        <div className="flex items-center gap-2 px-3 py-1 bg-red-900/50 rounded-full border border-red-500/50 animate-pulse">
+                            <div className="w-2 h-2 rounded-full bg-red-500"></div>
+                            <span className="text-red-500 text-[10px] font-bold uppercase tracking-wider">REC</span>
+                        </div>
+                    )}
                     <div className="flex items-center gap-2 px-3 py-1 bg-red-500/10 rounded-full border border-red-500/20">
                         <div className="w-2 h-2 rounded-full bg-red-500 animate-pulse"></div>
-                        <span className="text-red-500 text-xs font-medium uppercase tracking-wider">Live</span>
+                        <span className="text-red-500 text-[10px] font-medium uppercase tracking-wider">Live</span>
                     </div>
                 </div>
             </div>
@@ -335,7 +428,7 @@ const Conference = ({ onLeave, title, className }: ConferenceProps) => {
                                         className="w-full h-full object-cover"
                                     />
                                     <div className="absolute bottom-1 left-1 right-1 bg-black/60 px-1.5 py-0.5 rounded text-[10px] text-white truncate">
-                                        {peer.isLocal ? "You" : peer.name}
+                                        {peer.isLocal ? "You" : (peer.name as string)}
                                     </div>
                                 </div>
                             ))}
@@ -354,6 +447,37 @@ const Conference = ({ onLeave, title, className }: ConferenceProps) => {
                                 </svg>
                                 <span>{screenSharingPeer.name} is sharing screen</span>
                             </div>
+                        </div>
+                    </div>
+                ) : isWhiteboardOpen && whiteboardToken && whiteboardEndpoint ? (
+                    // WHITEBOARD LAYOUT
+                    <div className="flex w-full h-full gap-2 items-center">
+                        {/* LEFT: Participants List (Same as Screen Share) */}
+                        <div className="w-1/5 min-w-[180px] max-w-[260px] h-full overflow-y-auto flex flex-col gap-2 p-1 no-scrollbar border-r border-gray-800 pr-2">
+                            <h3 className="text-gray-400 text-xs font-bold uppercase tracking-wider mb-1 px-1 sticky top-0 bg-gray-950 z-10 pb-1">Participants</h3>
+                            {peers.map((peer) => (
+                                <div key={peer.id} className="w-full aspect-video bg-gray-900 rounded-lg overflow-hidden border border-gray-800 shrink-0 shadow-sm relative group">
+                                    <VideoTile
+                                        peer={peer}
+                                        isLocal={peer.isLocal}
+                                        className="w-full h-full object-cover"
+                                    />
+                                    <div className="absolute bottom-1 left-1 right-1 bg-black/60 px-1.5 py-0.5 rounded text-[10px] text-white truncate">
+                                        {peer.isLocal ? "You" : (peer.name as string)}
+                                    </div>
+                                </div>
+                            ))}
+                        </div>
+
+                        {/* RIGHT: Whiteboard (Large) */}
+                        <div className="flex-1 h-full bg-white rounded-xl border border-gray-800 overflow-hidden relative shadow-2xl flex items-center justify-center">
+                            <Whiteboard
+                                token={whiteboardToken}
+                                endpoint={`https://${whiteboardEndpoint}`}
+                                onMount={({ store, editor }) => {
+                                    console.log("Whiteboard Mounted", store, editor);
+                                }}
+                            />
                         </div>
                     </div>
                 ) : (
@@ -426,6 +550,25 @@ const Conference = ({ onLeave, title, className }: ConferenceProps) => {
                     </svg>
                 </button>
 
+                {/* Whiteboard Button (Only for Teacher/Admin or if open) */}
+                {/* Note: Students can toggle if they have permissions, but usually only Teacher starts it. 
+                    However, checking isWhiteboardOwner helps. If open, anyone can view (handled by layout).
+                    Button is to Toggle. */}
+                {(['teacher', 'admin', 'org_admin'].includes(user?.role || '') || isWhiteboardOpen) && (
+                    <button
+                        onClick={handleToggleWhiteboard}
+                        className={`p-3 md:p-4 rounded-full transition-all duration-200 ${isWhiteboardOpen
+                            ? 'bg-indigo-600 text-white hover:bg-indigo-700 shadow-lg shadow-indigo-500/20'
+                            : 'bg-gray-800 hover:bg-gray-700 text-white border border-gray-700'
+                            }`}
+                        title={isWhiteboardOpen ? "Close Whiteboard" : "Open Whiteboard"}
+                    >
+                        <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" />
+                        </svg>
+                    </button>
+                )}
+
                 <button
                     onClick={toggleChat}
                     className={`p-3 md:p-4 rounded-full transition-all duration-200 ${isChatOpen
@@ -438,6 +581,50 @@ const Conference = ({ onLeave, title, className }: ConferenceProps) => {
                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" />
                     </svg>
                 </button>
+
+                {/* Recording Button (Only for Host/Teacher) */}
+                {['teacher', 'admin', 'org_admin'].includes(user?.role || '') && (
+                    <button
+                        onClick={toggleRecording}
+                        disabled={isRecordingLoading}
+                        className={`px-4 py-3 md:px-5 md:py-4 rounded-full transition-all duration-200 flex items-center gap-2 ${isRecordingOn
+                            ? 'bg-red-600 hover:bg-red-700 text-white shadow-lg shadow-red-500/20'
+                            : isRecordingLoading
+                                ? 'bg-gray-700 text-red-500 border border-red-500/30'
+                                : 'bg-gray-800 hover:bg-gray-700 text-white border border-gray-700'
+                            } ${isRecordingLoading ? 'cursor-wait opacity-80' : ''}`}
+                        title={isRecordingOn ? "Stop Recording" : "Start Recording"}
+                    >
+                        {isRecordingLoading ? (
+                            <>
+                                <div className="relative flex items-center justify-center">
+                                    <svg className="w-5 h-5 animate-spin absolute" viewBox="0 0 24 24">
+                                        <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="3"></circle>
+                                        <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                                    </svg>
+                                    <div className="w-2.5 h-2.5 bg-red-500 rounded-full animate-pulse"></div>
+                                </div>
+                                <span className="text-xs font-bold uppercase tracking-wider hidden md:inline">
+                                    {isRecordingOn ? 'Stop Rec' : 'Starting...'}
+                                </span>
+                            </>
+                        ) : (
+                            <>
+                                <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <circle cx="12" cy="12" r="10" strokeWidth="2" />
+                                    {isRecordingOn ? (
+                                        <rect x="8" y="8" width="8" height="8" fill="currentColor" />
+                                    ) : (
+                                        <circle cx="12" cy="12" r="4" fill="currentColor" />
+                                    )}
+                                </svg>
+                                <span className="text-xs font-bold uppercase tracking-wider hidden md:inline">
+                                    {isRecordingOn ? 'Stop Rec' : 'Record'}
+                                </span>
+                            </>
+                        )}
+                    </button>
+                )}
 
                 <div className="w-px h-8 bg-gray-700 mx-2"></div>
 
