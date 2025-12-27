@@ -213,27 +213,7 @@ export default function TeacherLiveClasses() {
     return (
         <div>
             {/* Embedded Live Class Overlay */}
-            {activeLiveClass && (
-                <div className="fixed inset-0 z-50 bg-black flex flex-col">
-                    <div className="bg-gray-900 border-b border-gray-800 p-4 flex justify-between items-center text-white">
-                        <div>
-                            <h2 className="text-xl font-bold">{activeLiveClass.title}</h2>
-                            <p className="text-sm text-gray-400">Class: {activeLiveClass.classId?.name}</p>
-                        </div>
-                        {/* 
-                            Note: The actual leave mechanism in ConferenceRoom is 'Host Leave'. 
-                            We pass onLeave here to clean up the local state after the room is left.
-                            The ConferenceRoom inner component handles the HMS leave action.
-                        */}
-                    </div>
-                    <div className="flex-1 w-full relative">
-                        <ConferenceRoom
-                            roomId={activeLiveClass.liveLink}
-                            onLeave={() => setActiveLiveClass(null)}
-                        />
-                    </div>
-                </div>
-            )}
+            {/* Embedded Live Class Overlay Removed */}
 
             <div className="flex justify-between items-center mb-8">
                 <div>
@@ -353,7 +333,7 @@ export default function TeacherLiveClasses() {
                                         <div className="relative flex-1">
                                             <input
                                                 type="text"
-                                                value={`${window.location.origin}/live/${liveClass.liveLink}`}
+                                                value={`${window.location.origin}/teacher/live-classes/${liveClass.liveLink}`}
                                                 readOnly
                                                 className="w-full px-3 py-1.5 text-xs border border-gray-300 rounded-lg bg-white text-gray-600 focus:ring-2 focus:ring-green-500 focus:border-green-500"
                                             />
@@ -370,7 +350,7 @@ export default function TeacherLiveClasses() {
                                     </div>
 
                                     <button
-                                        onClick={() => setActiveLiveClass(liveClass)}
+                                        onClick={() => window.open(`/teacher/live-classes/${liveClass.liveLink}`, '_self')}
                                         className="block w-full text-center px-4 py-2.5 bg-green-600 text-white rounded-lg hover:bg-green-700 transition font-medium shadow-sm hover:shadow-md mt-3"
                                     >
                                         <div className="flex items-center justify-center gap-2">

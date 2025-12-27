@@ -47,24 +47,7 @@ export default function StudentLiveClasses() {
     return (
         <div className="max-w-[95%] mx-auto pb-20 space-y-8">
             {/* Embedded Live Class Overlay */}
-            {activeLiveClass && (
-                <div className="fixed inset-0 z-50 bg-black flex flex-col">
-                    <div className="bg-gray-900 border-b border-gray-800 p-4 flex justify-between items-center text-white">
-                        <div>
-                            <h2 className="text-xl font-bold">{activeLiveClass.title}</h2>
-                            <p className="text-sm text-gray-400">
-                                Class: {activeLiveClass.classId?.name} • Teacher: {activeLiveClass.teacherId?.name}
-                            </p>
-                        </div>
-                    </div>
-                    <div className="flex-1 w-full relative">
-                        <ConferenceRoom
-                            roomId={activeLiveClass.liveLink}
-                            onLeave={() => setActiveLiveClass(null)}
-                        />
-                    </div>
-                </div>
-            )}
+            {/* Embedded Live Class Overlay Removed - Redirecting to new route */}
 
             <div className="mb-8">
                 <h1 className="text-3xl font-bold text-gray-900">Live Classes</h1>
@@ -221,7 +204,7 @@ export default function StudentLiveClasses() {
                                                 </button>
                                             ) : (
                                                 <button
-                                                    onClick={() => setActiveLiveClass(liveClass)}
+                                                    onClick={() => window.open(`/teacher/live-classes/${liveClass.liveLink}`, '_self')}
                                                     className="block w-full text-center px-4 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 transition font-medium"
                                                 >
                                                     <div className="flex items-center justify-center gap-2">

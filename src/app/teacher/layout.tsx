@@ -1,7 +1,7 @@
 'use client';
 
 import { useAuthStore } from '@/stores/authStore';
-import { useRouter } from 'next/navigation';
+import { useRouter, usePathname } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import Sidebar from '@/components/Sidebar';
 import { useQuery } from '@tanstack/react-query';
@@ -18,19 +18,35 @@ export default function TeacherLayout({
     const { isAuthenticated, user } = useAuthStore();
     const [mounted, setMounted] = useState(false);
 
+    // Check if we are on the live class page (exhaustive mode)
+    // We use window.location because pathname in layout might be static or we use usePathname hook
+    // But simplest is checking the route structure via pathname hook if we import it.
+    // Wait, router object from next/navigation in app router doesn't have pathname property directly usually.
+    // We should use usePathname.
+
+    // No, let's use usePathname from next/navigation
+
+
     useEffect(() => {
         setMounted(true);
     }, []);
+
+    const pathname = usePathname();
+    const isLiveClassPage = pathname?.includes('/teacher/live-classes/') && pathname.split('/').length > 3;
 
     useEffect(() => {
         if (mounted) {
             if (!isAuthenticated) {
                 router.push('/login');
             } else if (user?.role !== 'teacher') {
+                // Allow students to access live class pages
+                if (user?.role === 'student' && isLiveClassPage) {
+                    return;
+                }
                 router.push('/login');
             }
         }
-    }, [isAuthenticated, user, router, mounted]);
+    }, [isAuthenticated, user, router, mounted, isLiveClassPage]);
 
     // Fetch unread announcement count - must be before any conditional returns
     const { data: unreadData } = useQuery({
@@ -55,7 +71,11 @@ export default function TeacherLayout({
 
     if (!mounted) return null;
 
-    if (!isAuthenticated || user?.role !== 'teacher') {
+    if (!isAuthenticated) {
+        return null;
+    }
+
+    if (user?.role !== 'teacher' && !(user?.role === 'student' && isLiveClassPage)) {
         return null;
     }
 
@@ -164,6 +184,18 @@ export default function TeacherLayout({
     ];
 
     const orgName = userDetails?.organizationName || userDetails?.organization?.name || 'No Organization Found';
+
+
+    // Moved up for auth check
+    // const isLiveClassPage = pathname?.includes('/teacher/live-classes/') && pathname.split('/').length > 3; 
+
+    if (isLiveClassPage) {
+        return (
+            <div className="h-screen w-full bg-black overflow-hidden relative">
+                {children}
+            </div>
+        );
+    }
 
     return (
         <div className="min-h-screen bg-gray-50 flex">

@@ -228,9 +228,11 @@ const PeerTile = ({ peer }: { peer: any }) => {
 
 interface ConferenceProps {
     onLeave: () => void;
+    title?: string;
+    className?: string;
 }
 
-const Conference = ({ onLeave }: ConferenceProps) => {
+const Conference = ({ onLeave, title, className }: ConferenceProps) => {
     const peers = useHMSStore(selectPeers);
     const hmsActions = useHMSActions();
 
@@ -303,6 +305,20 @@ const Conference = ({ onLeave }: ConferenceProps) => {
 
     return (
         <div className="flex flex-col w-full h-full bg-gray-950 relative overflow-hidden">
+            {/* Header Bar */}
+            <div className="flex justify-between items-center px-6 py-4 bg-gray-900/90 backdrop-blur-md border-b border-gray-800 z-50">
+                <div className="flex flex-col">
+                    <h1 className="text-white font-bold text-lg leading-tight">{title || 'Live Class'}</h1>
+                    {className && <p className="text-gray-400 text-sm">{className}</p>}
+                </div>
+                <div className="flex items-center gap-4">
+                    <div className="flex items-center gap-2 px-3 py-1 bg-red-500/10 rounded-full border border-red-500/20">
+                        <div className="w-2 h-2 rounded-full bg-red-500 animate-pulse"></div>
+                        <span className="text-red-500 text-xs font-medium uppercase tracking-wider">Live</span>
+                    </div>
+                </div>
+            </div>
+
             {/* Video Grid Layer - Flex-1 */}
             <div className="flex-1 w-full relative p-0 flex flex-col overflow-hidden">
                 {isAnyoneScreenSharing && screenSharingPeer ? (
@@ -453,8 +469,47 @@ const RoomWrapper = ({ roomId, onLeave }: RoomWrapperProps) => {
     const hmsActions = useHMSActions();
     const { user } = useAuthStore();
     const [token, setToken] = useState<string | null>(null);
+    const [details, setDetails] = useState<{ title?: string; className?: string }>({});
     const [error, setError] = useState<string | null>(null);
     const wasConnected = useRef(false);
+
+    // Play beep sound on join
+    useEffect(() => {
+        if (isConnected && !wasConnected.current) {
+            const playBeep = () => {
+                try {
+                    const AudioContext = window.AudioContext || (window as any).webkitAudioContext;
+                    if (!AudioContext) return;
+
+                    const ctx = new AudioContext();
+                    const oscillator = ctx.createOscillator();
+                    const gainNode = ctx.createGain();
+
+                    oscillator.connect(gainNode);
+                    gainNode.connect(ctx.destination);
+
+                    oscillator.type = 'sine';
+                    oscillator.frequency.value = 523.25; // C5 (Softer tone)
+
+                    // Envelope for soothing sound (fade in/out)
+                    const now = ctx.currentTime;
+                    gainNode.gain.setValueAtTime(0, now);
+                    gainNode.gain.linearRampToValueAtTime(0.1, now + 0.1); // Attack
+                    gainNode.gain.exponentialRampToValueAtTime(0.001, now + 0.8); // Release
+
+                    oscillator.start(now);
+                    oscillator.stop(now + 0.8);
+
+                    setTimeout(() => {
+                        ctx.close();
+                    }, 1000);
+                } catch (e) {
+                    console.error("Failed to play beep", e);
+                }
+            };
+            playBeep();
+        }
+    }, [isConnected]);
 
     useEffect(() => {
         if (isConnected) {
@@ -474,6 +529,12 @@ const RoomWrapper = ({ roomId, onLeave }: RoomWrapperProps) => {
                     throw new Error('No access token received from server');
                 }
                 setToken(response.data.token);
+                if (response.data.liveClass) {
+                    setDetails({
+                        title: response.data.liveClass.title,
+                        className: response.data.liveClass.classId?.name
+                    });
+                }
             } catch (err: any) {
                 console.error("Failed to get token", err);
                 setError(err.response?.data?.message || 'Failed to join class. Please verify the link.');
@@ -553,7 +614,7 @@ const RoomWrapper = ({ roomId, onLeave }: RoomWrapperProps) => {
         );
     }
 
-    return <Conference onLeave={onLeave} />;
+    return <Conference onLeave={onLeave} title={details.title} className={details.className} />;
 };
 
 export default function ConferenceRoom({ roomId, onLeave }: RoomWrapperProps) {

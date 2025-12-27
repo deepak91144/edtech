@@ -319,7 +319,7 @@ export default function TeacherCalendarPage() {
                             {selectedEvent.type === 'live_class' && (
                                 <div className="pt-2">
                                     <a
-                                        href={selectedEvent.details.link}
+                                        href={`/teacher/live-classes/${selectedEvent.details.link}`}
                                         target="_blank"
                                         rel="noopener noreferrer"
                                         className="inline-flex items-center justify-center w-full px-4 py-2.5 bg-indigo-600 text-white font-medium rounded-xl hover:bg-indigo-700 transition-colors shadow-sm shadow-indigo-200"
