@@ -721,11 +721,14 @@ const RoomWrapper = ({ roomId, onLeave }: RoomWrapperProps) => {
             try {
                 // If roomId is a link, resolve it. 
                 // We reuse the logic from the page: send liveLink to backend.
+                console.log("Fetching token for roomId:", roomId);
                 const response = await api.post(`/live-classes/join-by-link`, { liveLink: roomId });
+                console.log("Token response received:", response.status);
                 if (!response.data.token) {
                     throw new Error('No access token received from server');
                 }
                 setToken(response.data.token);
+                console.log("Auth token set successfully");
                 if (response.data.liveClass) {
                     setDetails({
                         title: response.data.liveClass.title,
@@ -745,6 +748,7 @@ const RoomWrapper = ({ roomId, onLeave }: RoomWrapperProps) => {
 
     useEffect(() => {
         if (token && !isConnected) {
+            console.log("Attempting to join HMS room with token...");
             hmsActions.join({
                 userName: user?.name || 'Guest',
                 authToken: token,
@@ -752,7 +756,12 @@ const RoomWrapper = ({ roomId, onLeave }: RoomWrapperProps) => {
                     isAudioMuted: false,
                     isVideoMuted: false
                 }
-            }).catch(console.error);
+            }).then(() => {
+                console.log("HMS Join successful");
+            }).catch(err => {
+                console.error("HMS Join failed:", err);
+                setError(`Failed to join call: ${err.message || 'Check your camera/mic permissions'}`);
+            });
         }
         // preventing auto-rejoin on leave by excluding isConnected from dependencies
         // eslint-disable-next-line react-hooks/exhaustive-deps
