@@ -16,13 +16,13 @@ import {
     selectPeerScreenSharing,
 
     selectRoom,
-    useWhiteboard
+    selectSessionStore
 } from '@100mslive/react-sdk';
-import { Whiteboard } from '@100mslive/hms-whiteboard';
-import '@100mslive/hms-whiteboard/index.css';
 import api from '@/lib/api';
 import { useAuthStore } from '@/stores/authStore';
 import ChatBox from './ChatBox';
+import Whiteboard from './Whiteboard';
+import { io, Socket } from 'socket.io-client';
 
 // Video Tile for Camera Stream
 const VideoTile = ({ peer, isLocal, className = "" }: { peer: any, isLocal: boolean, className?: string }) => {
@@ -232,12 +232,13 @@ const PeerTile = ({ peer }: { peer: any }) => {
 };
 
 interface ConferenceProps {
+    roomId?: string;
     onLeave: () => void;
     title?: string;
     className?: string;
 }
 
-const Conference = ({ onLeave, title, className }: ConferenceProps) => {
+const Conference = ({ roomId, onLeave, title, className }: ConferenceProps) => {
     const peers = useHMSStore(selectPeers);
     const hmsActions = useHMSActions();
 
@@ -263,27 +264,40 @@ const Conference = ({ onLeave, title, className }: ConferenceProps) => {
     }, [isRecordingOn]);
 
 
-    // Whiteboard State
-    // @ts-ignore - 'toggle' might be missing in some versions but present in others
-    const { open: isWhiteboardOpen, isOwner: isWhiteboardOwner, token: whiteboardToken, endpoint: whiteboardEndpoint, toggle: hookToggle } = useWhiteboard();
+    // Whiteboard State (Custom implementation using Socket.io for reliable sync)
+    const [isWhiteboardOpen, setIsWhiteboardOpen] = useState(false);
+    const socketRef = useRef<Socket | null>(null);
+
+    useEffect(() => {
+        const socketUrl = process.env.NEXT_PUBLIC_API_URL?.replace('/api', '') || 'http://localhost:5000';
+        const socket = io(socketUrl);
+        socketRef.current = socket;
+
+        const roomIdentifier = roomId || room?.id || 'default';
+        socket.emit('join-whiteboard', roomIdentifier);
+
+        socket.on('whiteboard-visibility', (isOpen: boolean) => {
+            console.log("Socket Whiteboard Visibility Sync:", { isOpen, userRole: user?.role });
+            setIsWhiteboardOpen(isOpen);
+        });
+
+        return () => {
+            socket.disconnect();
+        };
+    }, [roomId, room?.id, user?.role]);
 
     const handleToggleWhiteboard = async () => {
-        try {
-            if (hookToggle) {
-                await hookToggle();
-            } else {
-                // Fallback for versions where toggle is not returned
-                if (isWhiteboardOpen) {
-                    // @ts-ignore
-                    await hmsActions.interactivityCenter.whiteboard.close();
-                } else {
-                    // @ts-ignore
-                    await hmsActions.interactivityCenter.whiteboard.open();
-                }
-            }
-        } catch (error) {
-            console.error("Whiteboard Toggle Error:", error);
-            // alert("Failed to toggle whiteboard. Please ensure it is enabled in your Dashboard.");
+        // Only teachers/admins can toggle
+        if (!['teacher', 'admin', 'org_admin'].includes(user?.role || '')) {
+            console.warn("Permission denied: Students cannot toggle the whiteboard.");
+            return;
+        }
+
+        const newState = !isWhiteboardOpen;
+        const roomIdentifier = roomId || room?.id || 'default';
+
+        if (socketRef.current) {
+            socketRef.current.emit('toggle-whiteboard', { roomId: roomIdentifier, isOpen: newState });
         }
     };
 
@@ -449,7 +463,7 @@ const Conference = ({ onLeave, title, className }: ConferenceProps) => {
                             </div>
                         </div>
                     </div>
-                ) : isWhiteboardOpen && whiteboardToken && whiteboardEndpoint ? (
+                ) : isWhiteboardOpen ? (
                     // WHITEBOARD LAYOUT
                     <div className="flex w-full h-full gap-2 items-center">
                         {/* LEFT: Participants List (Same as Screen Share) */}
@@ -470,13 +484,9 @@ const Conference = ({ onLeave, title, className }: ConferenceProps) => {
                         </div>
 
                         {/* RIGHT: Whiteboard (Large) */}
-                        <div className="flex-1 h-full bg-white rounded-xl border border-gray-800 overflow-hidden relative shadow-2xl flex items-center justify-center">
+                        <div className="flex-1 h-full bg-white rounded-xl border border-gray-800 overflow-hidden relative shadow-2xl">
                             <Whiteboard
-                                token={whiteboardToken}
-                                endpoint={`https://${whiteboardEndpoint}`}
-                                onMount={({ store, editor }) => {
-                                    console.log("Whiteboard Mounted", store, editor);
-                                }}
+                                roomId={roomId || room?.id || 'default'}
                             />
                         </div>
                     </div>
@@ -801,7 +811,7 @@ const RoomWrapper = ({ roomId, onLeave }: RoomWrapperProps) => {
         );
     }
 
-    return <Conference onLeave={onLeave} title={details.title} className={details.className} />;
+    return <Conference roomId={roomId} onLeave={onLeave} title={details.title} className={details.className} />;
 };
 
 export default function ConferenceRoom({ roomId, onLeave }: RoomWrapperProps) {

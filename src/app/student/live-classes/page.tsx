@@ -206,7 +206,7 @@ export default function StudentLiveClasses() {
                                                 </button>
                                             ) : (
                                                 <button
-                                                    onClick={() => window.open(`/teacher/live-classes/${liveClass.liveLink}`, '_self')}
+                                                    onClick={() => window.open(`/student/live-classes/${liveClass.liveLink}`, '_self')}
                                                     className="block w-full text-center px-4 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 transition font-medium"
                                                 >
                                                     <div className="flex items-center justify-center gap-2">
