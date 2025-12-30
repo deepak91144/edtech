@@ -1,6 +1,7 @@
 import axios from 'axios';
 
-const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000/api';
+const BASE_URL = process.env.NEXT_PUBLIC_API_URL?.replace('/api', '') || 'http://localhost:5000';
+const API_URL = `${BASE_URL}/api`;
 
 // Create axios instance
 const api = axios.create({
@@ -9,6 +10,8 @@ const api = axios.create({
         'Content-Type': 'application/json',
     },
 });
+
+export { BASE_URL, API_URL };
 
 // Request interceptor to add auth token
 api.interceptors.request.use(

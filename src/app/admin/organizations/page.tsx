@@ -36,21 +36,21 @@ export default function OrganizationPage() {
 
     return (
         <div>
-            <div className="mb-8 flex items-center justify-between">
+            <div className="mb-6 lg:mb-8 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
                 <div>
-                    <h1 className="text-3xl font-bold text-gray-900">My Organizations</h1>
-                    <p className="text-gray-600 mt-2">
+                    <h1 className="text-2xl lg:text-3xl font-extrabold text-gray-900 tracking-tight">Organizations</h1>
+                    <p className="text-gray-500 mt-1.5 text-sm lg:text-base font-medium">
                         Manage your educational institutions
                     </p>
                 </div>
                 <button
                     onClick={() => router.push('/admin/organizations/new')}
-                    className="flex items-center gap-2 px-6 py-3 bg-indigo-600 text-white rounded-lg font-semibold hover:bg-indigo-700 transition shadow-md hover:shadow-lg"
+                    className="flex items-center justify-center gap-2 px-5 py-3 bg-indigo-600 text-white rounded-xl font-bold hover:bg-indigo-700 active:scale-95 transition-all shadow-md shadow-indigo-100"
                 >
                     <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
                     </svg>
-                    Create New Organization
+                    New Institution
                 </button>
             </div>
 

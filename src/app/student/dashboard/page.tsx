@@ -61,131 +61,84 @@ export default function StudentDashboard() {
     }
 
     return (
-        <div className="pb-20 space-y-8">
+        <div className="pb-20 space-y-6 lg:space-y-8">
             {/* Hero Section */}
-            <div className="relative overflow-hidden rounded-3xl bg-gradient-to-r from-blue-600 to-indigo-600 p-8 text-white shadow-xl">
+            <div className="relative overflow-hidden rounded-2xl lg:rounded-3xl bg-gradient-to-br from-indigo-600 via-blue-600 to-violet-600 p-6 lg:p-10 text-white shadow-xl">
                 <div className="relative z-10">
-                    <h1 className="text-4xl font-bold mb-2">Welcome back, {user?.name}</h1>
-                    <p className="text-blue-100 text-lg">
+                    <h1 className="text-2xl lg:text-4xl font-extrabold mb-2 tracking-tight">
+                        Welcome back, <span className="text-blue-200">{user?.name}</span>
+                    </h1>
+                    <p className="text-blue-50 text-base lg:text-lg font-medium opacity-90">
                         Ready to learn something new today?
                     </p>
                 </div>
-                <div className="absolute right-0 top-0 h-full w-1/3 bg-white/10 transform skew-x-12 translate-x-12"></div>
-                <div className="absolute right-20 bottom-0 h-64 w-64 bg-white/5 rounded-full blur-3xl"></div>
+                <div className="absolute right-0 top-0 h-full w-1/2 bg-white/5 transform skew-x-12 translate-x-32 lg:translate-x-12"></div>
+                <div className="absolute -right-10 -bottom-10 h-40 w-40 lg:h-64 lg:w-64 bg-white/10 rounded-full blur-3xl"></div>
             </div>
 
             {/* Today's Quote */}
-            <div className="bg-gradient-to-r from-amber-50 to-orange-50 rounded-2xl p-6 border border-amber-100 flex items-center gap-4">
-                <div className="bg-amber-100 p-3 rounded-full text-amber-600">
+            <div className="bg-gradient-to-br from-amber-50 to-orange-50 rounded-2xl p-5 lg:p-6 border border-amber-100 flex items-center gap-4 shadow-sm">
+                <div className="bg-amber-100 p-3 rounded-xl text-amber-600 shadow-inner">
                     <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z" />
                     </svg>
                 </div>
                 <div>
-                    <h3 className="font-semibold text-gray-900">Today's Quote</h3>
-                    <p className="text-gray-600 text-sm mt-1 italic">
+                    <h3 className="font-bold text-gray-900 text-sm lg:text-base">Today's Motivation</h3>
+                    <p className="text-gray-600 text-xs lg:text-sm mt-0.5 italic leading-relaxed">
                         "The beautiful thing about learning is that no one can take it away from you." — B.B. King
                     </p>
                 </div>
             </div>
 
-            <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+            <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 lg:gap-8">
                 {/* Quick Actions */}
-                {/* Quick Actions */}
-                <div className="bg-gray-50 rounded-2xl shadow-sm border border-gray-200 p-5 lg:col-span-2">
-                    <h2 className="text-lg font-bold text-gray-900 mb-4">Quick Actions</h2>
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                        <Link href="/student/announcements" className="group relative overflow-hidden rounded-xl border border-gray-200 bg-white p-4 hover:border-green-500 transition-all">
-                            <div className="absolute right-0 top-0 h-16 w-16 translate-x-4 -translate-y-4 rounded-full bg-green-50 group-hover:bg-green-100 transition-colors"></div>
-                            <div className="relative z-10 flex items-center gap-4">
-                                <div className="flex-shrink-0 rounded-lg bg-green-100 p-2.5 text-green-600 group-hover:bg-green-600 group-hover:text-white transition-colors">
-                                    <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M11 5.882V19.24a1.76 1.76 0 01-3.417.592l-2.147-6.15M18 13a3 3 0 100-6M5.436 13.683A4.001 4.001 0 017 6h1.832c4.1 0 7.625-1.234 9.168-3v14c-1.543-1.766-5.067-3-9.168-3H7a3.988 3.988 0 01-1.564-.317z" />
+                <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-5 lg:col-span-2">
+                    <h2 className="text-lg font-bold text-gray-900 mb-5 flex items-center gap-2">
+                        <span className="h-2 w-2 rounded-full bg-indigo-500"></span>
+                        Quick Actions
+                    </h2>
+                    <div className="grid grid-cols-2 lg:grid-cols-2 gap-3 lg:gap-4">
+                        {[
+                            { name: 'Announcements', color: 'bg-emerald-50 text-emerald-600 hover:border-emerald-500', icon: 'M11 5.882V19.24a1.76 1.76 0 01-3.417.592l-2.147-6.15M18 13a3 3 0 100-6M5.436 13.683A4.001 4.001 0 017 6h1.832c4.1 0 7.625-1.234 9.168-3v14c-1.543-1.766-5.067-3-9.168-3H7a3.988 3.988 0 01-1.564-.317z', desc: 'Updates', href: '/student/announcements' },
+                            { name: 'Attendance', color: 'bg-purple-50 text-purple-600 hover:border-purple-500', icon: 'M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01', desc: 'Records', href: '/student/attendance' },
+                            { name: 'Library', color: 'bg-amber-50 text-amber-600 hover:border-amber-500', icon: 'M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253', desc: 'Resources', href: '/student/library' },
+                            { name: 'Assessments', color: 'bg-rose-50 text-rose-600 hover:border-rose-500', icon: 'M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z', desc: 'Results', href: '/student/assessments' },
+                        ].map((action) => (
+                            <Link key={action.name} href={action.href} className={`group relative flex flex-col items-center justify-center rounded-2xl border border-gray-100 bg-white p-4 lg:p-6 transition-all duration-300 hover:shadow-md ${action.color.split(' ')[2]}`}>
+                                <div className={`mb-3 flex h-12 w-12 items-center justify-center rounded-xl transition-all duration-300 group-hover:scale-110 ${action.color.split(' ')[0]} ${action.color.split(' ')[1]} group-hover:bg-indigo-600 group-hover:text-white`}>
+                                    <svg className="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d={action.icon} />
                                     </svg>
                                 </div>
-                                <div>
-                                    <h3 className="font-semibold text-gray-900 text-sm">Announcements</h3>
-                                    <p className="text-xs text-gray-500">Check latest updates</p>
-                                </div>
-                            </div>
-                        </Link>
-
-                        <Link href="/student/attendance" className="group relative overflow-hidden rounded-xl border border-gray-200 bg-white p-4 hover:border-purple-500 transition-all">
-                            <div className="absolute right-0 top-0 h-16 w-16 translate-x-4 -translate-y-4 rounded-full bg-purple-50 group-hover:bg-purple-100 transition-colors"></div>
-                            <div className="relative z-10 flex items-center gap-4">
-                                <div className="flex-shrink-0 rounded-lg bg-purple-100 p-2.5 text-purple-600 group-hover:bg-purple-600 group-hover:text-white transition-colors">
-                                    <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01" />
-                                    </svg>
-                                </div>
-                                <div>
-                                    <h3 className="font-semibold text-gray-900 text-sm">Attendance</h3>
-                                    <p className="text-xs text-gray-500">View your attendance record</p>
-                                </div>
-                            </div>
-                        </Link>
-
-                        <Link href="/student/library" className="group relative overflow-hidden rounded-xl border border-gray-200 bg-white p-4 hover:border-amber-500 transition-all">
-                            <div className="absolute right-0 top-0 h-16 w-16 translate-x-4 -translate-y-4 rounded-full bg-amber-50 group-hover:bg-amber-100 transition-colors"></div>
-                            <div className="relative z-10 flex items-center gap-4">
-                                <div className="flex-shrink-0 rounded-lg bg-amber-100 p-2.5 text-amber-600 group-hover:bg-amber-600 group-hover:text-white transition-colors">
-                                    <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
-                                    </svg>
-                                </div>
-                                <div>
-                                    <h3 className="font-semibold text-gray-900 text-sm">Library</h3>
-                                    <p className="text-xs text-gray-500">Access learning resources</p>
-                                </div>
-                            </div>
-                        </Link>
-
-                        <Link href="/student/assessments" className="group relative overflow-hidden rounded-xl border border-gray-200 bg-white p-4 hover:border-rose-500 transition-all">
-                            <div className="absolute right-0 top-0 h-16 w-16 translate-x-4 -translate-y-4 rounded-full bg-rose-50 group-hover:bg-rose-100 transition-colors"></div>
-                            <div className="relative z-10 flex items-center gap-4">
-                                <div className="flex-shrink-0 rounded-lg bg-rose-100 p-2.5 text-rose-600 group-hover:bg-rose-600 group-hover:text-white transition-colors">
-                                    <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
-                                    </svg>
-                                </div>
-                                <div>
-                                    <h3 className="font-semibold text-gray-900 text-sm">Assessments</h3>
-                                    <p className="text-xs text-gray-500">View assignments & results</p>
-                                </div>
-                            </div>
-                        </Link>
+                                <h3 className="text-center text-sm font-bold text-gray-900 group-hover:text-indigo-600">{action.name}</h3>
+                                <p className="text-center text-xs text-gray-500 mt-1 opacity-0 group-hover:opacity-100 transition-opacity hidden lg:block">{action.desc}</p>
+                            </Link>
+                        ))}
                     </div>
                 </div>
 
                 {/* Study Tips or Info Panel */}
-                <div className="bg-gray-50 rounded-2xl shadow-sm border border-gray-200 p-5">
-                    <h2 className="text-lg font-bold text-gray-900 mb-4">Study Tips</h2>
-                    <ul className="space-y-2 text-sm text-gray-600">
-                        <li className="flex items-start gap-2">
-                            <svg className="w-5 h-5 text-blue-500 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
-                            </svg>
-                            <span>Review your class notes daily.</span>
-                        </li>
-                        <li className="flex items-start gap-2">
-                            <svg className="w-5 h-5 text-blue-500 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
-                            </svg>
-                            <span>Check announcements for assignment deadlines.</span>
-                        </li>
-                        <li className="flex items-start gap-2">
-                            <svg className="w-5 h-5 text-blue-500 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
-                            </svg>
-                            <span>Take regular breaks to stay focused.</span>
-                        </li>
-                        <li className="flex items-start gap-2">
-                            <svg className="w-5 h-5 text-blue-500 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
-                            </svg>
-                            <span>Use the library resources for research.</span>
-                        </li>
-                    </ul>
+                <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-6">
+                    <h2 className="text-lg font-bold text-gray-900 mb-5 flex items-center gap-2">
+                        <span className="h-2 w-2 rounded-full bg-blue-500"></span>
+                        Learning Tips
+                    </h2>
+                    <div className="space-y-4">
+                        {[
+                            'Review your class notes daily.',
+                            'Check announcements for deadlines.',
+                            'Take regular breaks while studying.',
+                            'Use library for extra resources.'
+                        ].map((tip, idx) => (
+                            <div key={idx} className="flex items-start gap-3 p-3 rounded-xl bg-gray-50/50 border border-gray-50 hover:bg-white hover:shadow-sm transition-all group">
+                                <div className="h-6 w-6 rounded-full bg-white flex-shrink-0 flex items-center justify-center shadow-sm group-hover:text-blue-600 transition-colors">
+                                    <span className="text-xs font-bold">{idx + 1}</span>
+                                </div>
+                                <span className="text-sm text-gray-700 font-medium leading-tight">{tip}</span>
+                            </div>
+                        ))}
+                    </div>
                 </div>
             </div>
 

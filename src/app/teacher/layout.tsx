@@ -9,6 +9,8 @@ import api from '@/lib/api';
 
 
 
+import MobileHeader from '@/components/MobileHeader';
+
 export default function TeacherLayout({
     children,
 }: {
@@ -17,6 +19,7 @@ export default function TeacherLayout({
     const router = useRouter();
     const { isAuthenticated, user } = useAuthStore();
     const [mounted, setMounted] = useState(false);
+    const [isSidebarOpen, setIsSidebarOpen] = useState(false);
 
     // Check if we are on the live class page (exhaustive mode)
     // We use window.location because pathname in layout might be static or we use usePathname hook
@@ -189,6 +192,7 @@ export default function TeacherLayout({
     // Moved up for auth check
     // const isLiveClassPage = pathname?.includes('/teacher/live-classes/') && pathname.split('/').length > 3; 
 
+
     if (isLiveClassPage) {
         return (
             <div className="h-screen w-full bg-black overflow-hidden relative">
@@ -198,19 +202,34 @@ export default function TeacherLayout({
     }
 
     return (
-        <div className="min-h-screen bg-gray-50 flex">
-            <Sidebar title="Teacher Portal" titleColor="text-green-600" items={navigation} organizationName={orgName} />
-            <main className="flex-1 ml-72 p-8">
-                <div className="max-w-[95%] mx-auto">
-                    {/* Temporary Debug Info */}
-                    {!userDetails?.organizationName && !userDetails?.organization?.name && (
-                        <div className="mb-4 p-2 bg-red-100 text-red-700 text-xs rounded border border-red-200">
-                            Debug: Organization data missing. User Details: {JSON.stringify(userDetails || 'loading')}
-                        </div>
-                    )}
-                    {children}
-                </div>
-            </main>
+        <div className="min-h-screen bg-gray-50 flex flex-col lg:flex-row">
+            <Sidebar
+                title="Teacher Portal"
+                titleColor="text-green-600"
+                items={navigation}
+                organizationName={orgName}
+                isOpen={isSidebarOpen}
+                onClose={() => setIsSidebarOpen(false)}
+            />
+            <div className="flex-1 flex flex-col lg:pl-72">
+                <MobileHeader
+                    title="Teacher Portal"
+                    onMenuClick={() => setIsSidebarOpen(true)}
+                />
+                <main className="flex-1 p-3 lg:p-8">
+                    <div className="w-full lg:max-w-[95%] mx-auto">
+                        {/* Temporary Debug Info */}
+                        {!userDetails?.organizationName && !userDetails?.organization?.name && (
+                            <div className="mb-4 p-2 bg-red-100 text-red-700 text-xs rounded border border-red-200">
+                                Debug: Organization data missing. User Details: {JSON.stringify(userDetails || 'loading')}
+                            </div>
+                        )}
+                        {children}
+                    </div>
+                </main>
+            </div>
         </div>
     );
 }
+
+// Add MobileHeader import at the top

@@ -9,6 +9,8 @@ import api from '@/lib/api';
 
 
 
+import MobileHeader from '@/components/MobileHeader';
+
 export default function StudentLayout({
     children,
 }: {
@@ -17,6 +19,7 @@ export default function StudentLayout({
     const router = useRouter();
     const { isAuthenticated, user } = useAuthStore();
     const [mounted, setMounted] = useState(false);
+    const [isSidebarOpen, setIsSidebarOpen] = useState(false);
 
     useEffect(() => {
         setMounted(true);
@@ -155,14 +158,29 @@ export default function StudentLayout({
         },
     ];
 
+
     return (
-        <div className="min-h-screen bg-gray-50 flex">
-            <Sidebar title="Student Portal" titleColor="text-blue-600" items={navigation} organizationName={userDetails?.organizationName} />
-            <main className="flex-1 ml-72 p-8">
-                <div className="max-w-[95%] mx-auto">
-                    {children}
-                </div>
-            </main>
+        <div className="min-h-screen bg-gray-50 flex flex-col lg:flex-row">
+            <Sidebar
+                title="Student Portal"
+                titleColor="text-blue-600"
+                items={navigation}
+                organizationName={userDetails?.organizationName}
+                isOpen={isSidebarOpen}
+                onClose={() => setIsSidebarOpen(false)}
+            />
+            <div className="flex-1 flex flex-col lg:pl-72">
+                <MobileHeader
+                    title="Student Portal"
+                    onMenuClick={() => setIsSidebarOpen(true)}
+                />
+                <main className="flex-1 p-3 lg:p-8">
+                    <div className="w-full lg:max-w-[95%] mx-auto">
+                        {children}
+                    </div>
+                </main>
+            </div>
         </div>
     );
 }
+

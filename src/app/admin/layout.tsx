@@ -6,6 +6,8 @@ import { useEffect, useState } from 'react';
 
 import Sidebar from '@/components/Sidebar';
 
+import MobileHeader from '@/components/MobileHeader';
+
 export default function AdminLayout({
     children,
 }: {
@@ -14,6 +16,7 @@ export default function AdminLayout({
     const router = useRouter();
     const { isAuthenticated, user } = useAuthStore();
     const [mounted, setMounted] = useState(false);
+    const [isSidebarOpen, setIsSidebarOpen] = useState(false);
 
     useEffect(() => {
         setMounted(true);
@@ -144,14 +147,27 @@ export default function AdminLayout({
 
     const navigation = user?.role === 'org_admin' ? orgAdminNavigation : superAdminNavigation;
 
+
     return (
-        <div className="min-h-screen bg-gray-50 flex">
-            <Sidebar title={user?.role === 'org_admin' ? 'Organization Admin' : 'EdTech Admin'} items={navigation} />
-            <main className="flex-1 ml-72 p-8">
-                <div className="max-w-[95%] mx-auto bg-white rounded-xl shadow-lg border border-gray-200 p-8 min-h-[calc(100vh-4rem)]">
-                    {children}
-                </div>
-            </main>
+        <div className="min-h-screen bg-gray-50 flex flex-col lg:flex-row">
+            <Sidebar
+                title={user?.role === 'org_admin' ? 'Organization Admin' : 'EdTech Admin'}
+                items={navigation}
+                isOpen={isSidebarOpen}
+                onClose={() => setIsSidebarOpen(false)}
+            />
+            <div className="flex-1 flex flex-col lg:pl-72">
+                <MobileHeader
+                    title={user?.role === 'org_admin' ? 'Org Admin' : 'Admin'}
+                    onMenuClick={() => setIsSidebarOpen(true)}
+                />
+                <main className="flex-1 p-3 lg:p-8">
+                    <div className="w-full lg:max-w-[95%] mx-auto bg-white rounded-xl shadow-lg border border-gray-100 p-4 lg:p-8 min-h-[calc(100vh-5rem)]">
+                        {children}
+                    </div>
+                </main>
+            </div>
         </div>
     );
 }
+

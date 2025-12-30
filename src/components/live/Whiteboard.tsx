@@ -374,8 +374,8 @@ const Whiteboard: React.FC<WhiteboardProps> = ({ roomId }) => {
                 <div
                     style={{ color: cursorColor }}
                     className={`transform filter drop-shadow-md transition-transform duration-75 ${isWritingTool
-                            ? 'rotate-[200deg] translate-x-1.5 translate-y-1 origin-center'
-                            : '-translate-x-1 -translate-y-4'
+                        ? 'rotate-[200deg] translate-x-1.5 translate-y-1 origin-center'
+                        : '-translate-x-1 -translate-y-4'
                         }`}
                 >
                     {icons[toolType] || <MousePointer2 className="w-5 h-5" />}
