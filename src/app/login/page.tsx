@@ -101,6 +101,12 @@ export default function LoginPage() {
             />
           </div>
 
+          <div className="flex justify-end mb-4">
+            <a href="/forgot-password" className="text-sm text-indigo-600 hover:text-indigo-800 font-medium">
+              Forgot Password?
+            </a>
+          </div>
+
           <button
             type="submit"
             disabled={loading}

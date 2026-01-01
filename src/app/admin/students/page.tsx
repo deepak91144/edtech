@@ -64,6 +64,7 @@ export default function AdminStudents() {
             // 1. Create Student
             const userResponse = await api.post(`/organizations/${data.organizationId}/users`, {
                 name: data.name,
+                email: data.email,
                 password: data.password,
                 role: 'student',
                 phoneNumber: data.phoneNumber,
@@ -97,7 +98,7 @@ export default function AdminStudents() {
                 guardianPhone: '',
                 guardianRelationship: ''
             });
-            showToast('Student invited successfully', 'success');
+            showToast(`Student invited successfully! Credentials emailed to ${inviteForm.email}`, 'success');
         },
         onError: (error: any) => {
             showToast(error.response?.data?.message || 'Failed to invite student', 'error');

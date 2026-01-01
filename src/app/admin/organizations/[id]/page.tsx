@@ -5,6 +5,7 @@ import api from '@/lib/api';
 import { useParams, useRouter } from 'next/navigation';
 import { useState } from 'react';
 import Link from 'next/link';
+import { toast } from 'react-hot-toast';
 
 export default function OrganizationDetailPage() {
     const params = useParams();
@@ -98,6 +99,7 @@ export default function OrganizationDetailPage() {
         onSuccess: () => {
             queryClient.invalidateQueries({ queryKey: ['organization-users', orgId] });
             queryClient.invalidateQueries({ queryKey: ['organization', orgId] });
+            toast.success(`User added successfully! Credentials have been emailed to ${newUser.email}`);
             setIsUserModalOpen(false);
             setNewUser({ name: '', email: '', password: '', role: 'student' });
         },

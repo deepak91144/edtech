@@ -92,7 +92,7 @@ export default function AdminTeachers() {
                 address: '',
                 salary: ''
             });
-            showToast('Teacher invited successfully', 'success');
+            showToast(`Teacher invited successfully! Credentials emailed to ${inviteForm.email}`, 'success');
         },
         onError: (error: any) => {
             showToast(error.response?.data?.message || 'Failed to invite teacher', 'error');

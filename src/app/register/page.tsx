@@ -4,6 +4,7 @@ import React, { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { authService } from '@/services/authService';
 import { useAuthStore } from '@/stores/authStore';
+import { toast } from 'react-hot-toast';
 
 export default function RegisterPage() {
     const router = useRouter();
@@ -30,6 +31,8 @@ export default function RegisterPage() {
 
             // Auto-login after successful registration
             login(response.user, response.token, response.refreshToken);
+
+            toast.success('Registration successful! A welcome email has been sent.');
 
             // Redirect to organization setup or dashboard
             router.push('/admin/organizations/new');

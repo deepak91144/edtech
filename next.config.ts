@@ -9,6 +9,12 @@ const nextConfig: NextConfig = {
       },
     ],
   },
+  // Allow connections from any host (for mobile access)
+  experimental: {
+    serverActions: {
+      allowedOrigins: ["*"],
+    },
+  },
   /* config options here */
 };
 
