@@ -47,7 +47,7 @@ export default function StudentLiveClasses() {
     }, [liveClasses, searchTerm, filterDate]);
 
     return (
-        <div className="max-w-[95%] mx-auto pb-20 space-y-8">
+        <div className="pb-20 space-y-8">
             {/* Embedded Live Class Overlay */}
             {/* Embedded Live Class Overlay Removed - Redirecting to new route */}
 

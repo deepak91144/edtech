@@ -142,7 +142,7 @@ export default function TakeAssessment() {
     const totalMarks = assessment?.questions.reduce((acc: number, q: any) => acc + q.points, 0) || 0;
 
     return (
-        <div className="max-w-[95%] mx-auto pb-20 px-4">
+        <div className="pb-20">
             {/* Assessment Header */}
             <div className="bg-white p-8 rounded-xl shadow-sm border border-gray-100 mb-8">
                 <div className="flex justify-between items-start">

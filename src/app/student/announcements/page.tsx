@@ -174,7 +174,7 @@ export default function StudentAnnouncements() {
     }
 
     return (
-        <div className="max-w-[95%] mx-auto">
+        <div>
             <div className="mb-8">
                 <h1 className="text-3xl font-bold text-gray-900">Announcements</h1>
                 <p className="text-gray-600 mt-2">Stay updated with the latest news from your teachers and school</p>
@@ -335,8 +335,8 @@ export default function StudentAnnouncements() {
                                 key={ann._id}
                                 onClick={() => setSelectedAnnouncement(ann)}
                                 className={`group relative rounded-xl border-2 hover:shadow-xl hover:scale-105 transition-all duration-300 p-5 flex flex-col gap-3 cursor-pointer ${isUnread(ann)
-                                        ? 'bg-gradient-to-br from-blue-50 via-white to-blue-100/50 border-blue-400 shadow-lg shadow-blue-100/50 hover:border-blue-600'
-                                        : 'bg-gradient-to-br from-white via-white to-blue-50/30 border-gray-200 hover:border-blue-500'
+                                    ? 'bg-gradient-to-br from-blue-50 via-white to-blue-100/50 border-blue-400 shadow-lg shadow-blue-100/50 hover:border-blue-600'
+                                    : 'bg-gradient-to-br from-white via-white to-blue-50/30 border-gray-200 hover:border-blue-500'
                                     }`}
                             >
                                 {/* Unread Badge */}

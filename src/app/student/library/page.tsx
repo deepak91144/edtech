@@ -96,7 +96,7 @@ export default function StudentLibraryPage() {
     };
 
     return (
-        <div className="max-w-[95%] mx-auto pb-20 space-y-8">
+        <div className="pb-20 space-y-8">
             <div className="mb-4">
                 <h1 className="text-3xl font-bold text-gray-900">Resource Library</h1>
                 <p className="text-gray-500 mt-1">Access all your class materials in one place</p>

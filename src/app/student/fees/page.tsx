@@ -80,7 +80,7 @@ export default function StudentFeesPage() {
     const paidFees = fees.filter(f => f.status === 'PAID');
 
     return (
-        <div className=" max-w-5xl mx-auto p-6 space-y-8">
+        <div className="space-y-8">
             <div>
                 <h1 className="text-3xl font-bold tracking-tight text-gray-900">My Fees</h1>
                 <p className="text-muted-foreground">View and pay your outstanding fees.</p>

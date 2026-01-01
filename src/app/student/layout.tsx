@@ -185,8 +185,8 @@ export default function StudentLayout({
                     title="Student Portal"
                     onMenuClick={() => setIsSidebarOpen(true)}
                 />
-                <main className="flex-1 p-4 lg:p-8 bg-gray-50">
-                    <div className="w-full max-w-7xl mx-auto">
+                <main className="flex-1 py-4 lg:py-8 bg-gray-50">
+                    <div className="w-[95%] mx-auto">
                         {children}
                     </div>
                 </main>

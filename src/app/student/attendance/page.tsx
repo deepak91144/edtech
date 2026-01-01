@@ -102,7 +102,7 @@ export default function StudentAttendance() {
     const monthlyData = getMonthlyData();
 
     return (
-        <div className="max-w-[95%] mx-auto pb-20 space-y-8">
+        <div className="pb-20 space-y-8">
             <div className="mb-8">
                 <h1 className="text-3xl font-bold text-gray-900">My Attendance</h1>
                 <p className="text-gray-600 mt-2">Track your attendance record and statistics</p>

@@ -75,7 +75,7 @@ export default function StudentClassDetailPage() {
     }
 
     return (
-        <div className="max-w-[95%] mx-auto pb-20 space-y-8">
+        <div className="pb-20 space-y-8">
             <div className="mb-6">
                 <h1 className="text-2xl font-bold text-gray-900 mb-2">{classData.name}</h1>
                 <button

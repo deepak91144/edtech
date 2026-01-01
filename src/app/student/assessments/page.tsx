@@ -82,7 +82,7 @@ export default function StudentAssessments() {
     });
 
     return (
-        <div className="max-w-[95%] mx-auto space-y-8">
+        <div className="space-y-8">
             <div>
                 <h1 className="text-3xl font-bold text-gray-900">My Assessments</h1>
                 <p className="text-gray-600 mt-2">View and take your assigned assessments</p>
