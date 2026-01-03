@@ -1,8 +1,9 @@
 
 'use client';
 
-import { useEffect, useRef } from 'react';
-import { X } from 'lucide-react'; // Assuming lucide-react is available as per package.json
+import { useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
+import { X } from 'lucide-react';
 
 interface ModalProps {
     isOpen: boolean;
@@ -14,6 +15,13 @@ interface ModalProps {
 
 export default function Modal({ isOpen, onClose, title, children, maxWidth = 'max-w-lg' }: ModalProps) {
     const modalRef = useRef<HTMLDivElement>(null);
+    const [mounted, setMounted] = useState(false);
+
+    // Track if component is mounted on client-side
+    useEffect(() => {
+        setMounted(true);
+        return () => setMounted(false);
+    }, []);
 
     useEffect(() => {
         const handleEscape = (e: KeyboardEvent) => {
@@ -38,10 +46,11 @@ export default function Modal({ isOpen, onClose, title, children, maxWidth = 'ma
         }
     };
 
-    if (!isOpen) return null;
+    // Don't render until mounted on client (prevents hydration mismatch)
+    if (!mounted || !isOpen) return null;
 
-    return (
-        <div className="fixed inset-0 z-50 overflow-y-auto">
+    const modalContent = (
+        <div className="fixed inset-0 z-[9999] overflow-y-auto">
             {/* Backdrop */}
             <div
                 className="fixed inset-0 bg-black/50 backdrop-blur-sm transition-opacity"
@@ -79,4 +88,7 @@ export default function Modal({ isOpen, onClose, title, children, maxWidth = 'ma
             </div>
         </div>
     );
+
+    // Use portal to render modal at document.body level
+    return createPortal(modalContent, document.body);
 }

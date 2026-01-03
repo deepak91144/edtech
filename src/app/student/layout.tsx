@@ -187,7 +187,9 @@ export default function StudentLayout({
                 />
                 <main className="flex-1 py-4 lg:py-8 bg-gray-50">
                     <div className="w-[95%] mx-auto">
-                        {children}
+                        <div className="bg-white p-6 rounded-xl shadow-sm border border-gray-100">
+                            {children}
+                        </div>
                     </div>
                 </main>
             </div>

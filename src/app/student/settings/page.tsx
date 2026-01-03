@@ -4,7 +4,6 @@ import { useState, useEffect } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import api from '@/lib/api';
 import { useToast } from '@/hooks/useToast';
-import PageContainer from '@/components/student/PageContainer';
 import { CreditCard, Clock } from 'lucide-react';
 import { format } from 'date-fns';
 
@@ -149,10 +148,11 @@ export default function StudentSettingsPage() {
     }
 
     return (
-        <PageContainer
-            title="Account Settings"
-            description="Manage your personal information and site preferences"
-        >
+        <>
+            <div className="mb-6">
+                <h1 className="text-3xl font-bold text-gray-900">Account Settings</h1>
+                <p className="text-gray-600 mt-2">Manage your personal information and site preferences</p>
+            </div>
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
                 {/* Left Column: Personal Data */}
                 <div className="space-y-6">
@@ -494,6 +494,6 @@ export default function StudentSettingsPage() {
                     </div>
                 </div>
             </div>
-        </PageContainer>
+        </>
     );
 }

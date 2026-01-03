@@ -21,7 +21,12 @@ export default function LoginPage() {
       if (user?.role === 'admin') {
         router.push('/admin/dashboard');
       } else if (user?.role === 'org_admin') {
-        router.push(`/admin/organizations/${user.organizationId}`);
+        // If org_admin doesn't have an organization yet, redirect to create one
+        if (user.organizationId && typeof user.organizationId === 'string') {
+          router.push(`/admin/organizations/${user.organizationId}`);
+        } else {
+          router.push('/admin/organizations/new');
+        }
       } else if (user?.role === 'teacher') {
         router.push('/teacher/dashboard');
       } else if (user?.role === 'student') {
@@ -43,7 +48,12 @@ export default function LoginPage() {
       if (user.role === 'admin') {
         router.push('/admin/dashboard');
       } else if (user.role === 'org_admin') {
-        router.push(`/admin/organizations/${user.organizationId}`);
+        // If org_admin doesn't have an organization yet, redirect to create one
+        if (user.organizationId && typeof user.organizationId === 'string') {
+          router.push(`/admin/organizations/${user.organizationId}`);
+        } else {
+          router.push('/admin/organizations/new');
+        }
       } else if (user.role === 'teacher') {
         router.push('/teacher/dashboard');
       } else if (user.role === 'student') {
