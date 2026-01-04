@@ -1,5 +1,6 @@
 import { useState, useCallback, useEffect } from 'react';
 import { useDropzone } from 'react-dropzone';
+import { useQuery } from '@tanstack/react-query';
 import { X, UploadCloud, File as FileIcon, Loader2, Trash2, Link as LinkIcon, Video as VideoIcon } from 'lucide-react';
 import api from '@/lib/api';
 import { useContext } from 'react';
@@ -8,24 +9,42 @@ import { ToastContext } from '@/contexts/ToastContext';
 interface UploadResourceModalProps {
     isOpen: boolean;
     onClose: () => void;
-    classId: string;
+    classId?: string;
     onSuccess: () => void;
 }
 
-interface FileWithPreview extends File {
+interface FileWithFilePreview extends File {
     preview?: string;
 }
 
 type Tab = 'upload' | 'link';
 
-export default function UploadResourceModal({ isOpen, onClose, classId, onSuccess }: UploadResourceModalProps) {
+export default function UploadResourceModal({ isOpen, onClose, classId: propClassId, onSuccess }: UploadResourceModalProps) {
     const [activeTab, setActiveTab] = useState<Tab>('upload');
     const [title, setTitle] = useState('');
     const [linkUrl, setLinkUrl] = useState(''); // For Link tab
-    const [files, setFiles] = useState<FileWithPreview[]>([]);
+    const [files, setFiles] = useState<FileWithFilePreview[]>([]);
+    const [selectedClassId, setSelectedClassId] = useState(propClassId || '');
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState('');
     const toastContext = useContext(ToastContext);
+
+    // Update selectedClassId if propClassId changes (e.g. modal reused)
+    useEffect(() => {
+        if (propClassId) {
+            setSelectedClassId(propClassId);
+        }
+    }, [propClassId]);
+
+    // Fetch teacher's classes if needed
+    const { data: classes } = useQuery({
+        queryKey: ['teacher-classes'],
+        queryFn: async () => {
+            const res = await api.get('/classes/my-classes');
+            return res.data.classes;
+        },
+        enabled: isOpen && !propClassId
+    });
 
     const onDrop = useCallback((acceptedFiles: File[]) => {
         if (acceptedFiles.length > 0) {
@@ -76,6 +95,10 @@ export default function UploadResourceModal({ isOpen, onClose, classId, onSucces
         setError('');
 
         try {
+            if (!selectedClassId) {
+                throw new Error('Please select a class');
+            }
+
             if (activeTab === 'upload') {
                 if (files.length === 0) {
                     throw new Error('Please select at least one file');
@@ -83,7 +106,7 @@ export default function UploadResourceModal({ isOpen, onClose, classId, onSucces
 
                 const formData = new FormData();
                 formData.append('title', title);
-                formData.append('classId', classId);
+                formData.append('classId', selectedClassId);
                 files.forEach(file => {
                     formData.append('files', file);
                 });
@@ -103,7 +126,7 @@ export default function UploadResourceModal({ isOpen, onClose, classId, onSucces
 
                 await api.post('/resources', {
                     title,
-                    classId,
+                    classId: selectedClassId,
                     url: linkUrl,
                     type: 'link'
                 });
@@ -168,6 +191,28 @@ export default function UploadResourceModal({ isOpen, onClose, classId, onSucces
                         )}
 
                         <form onSubmit={handleSubmit} className="space-y-6">
+                            {/* Class Selector - Show only if not fixed via props */}
+                            {!propClassId && (
+                                <div>
+                                    <label className="block text-gray-700 text-sm font-medium mb-2 uppercase tracking-wide">
+                                        Select Class
+                                    </label>
+                                    <select
+                                        value={selectedClassId}
+                                        onChange={(e) => setSelectedClassId(e.target.value)}
+                                        className="w-full px-4 py-3 rounded-xl border border-gray-200 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 outline-none transition-all text-gray-800 bg-gray-50"
+                                        required
+                                    >
+                                        <option value="">Select a class...</option>
+                                        {classes?.map((cls: any) => (
+                                            <option key={cls._id} value={cls._id}>
+                                                {cls.name} ({cls.organizationId?.name})
+                                            </option>
+                                        ))}
+                                    </select>
+                                </div>
+                            )}
+
                             {/* Common Title Input */}
                             <div>
                                 <label className="block text-gray-700 text-sm font-medium mb-2">

@@ -107,7 +107,7 @@ export default function StudentManagePage() {
     if (studentError) return <div className="p-8 text-center text-red-500">Error loading student</div>;
 
     return (
-        <div className="p-8 max-w-6xl mx-auto">
+        <div className="w-full">
             <div className="flex items-center gap-4 mb-8">
                 <button
                     onClick={() => router.back()}
@@ -121,93 +121,98 @@ export default function StudentManagePage() {
                 </span>
             </div>
 
-            <div className="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
-                <div className="border-b border-gray-200">
-                    <nav className="flex gap-6 px-6">
-                        {['details', 'classes'].map((tab) => (
-                            <button
-                                key={tab}
-                                onClick={() => setActiveTab(tab)}
-                                className={`py-4 text-sm font-medium border-b-2 transition-colors ${activeTab === tab
-                                    ? 'border-indigo-600 text-indigo-600'
-                                    : 'border-transparent text-gray-500 hover:text-gray-700'
-                                    }`}
-                            >
-                                {tab.charAt(0).toUpperCase() + tab.slice(1)}
-                            </button>
-                        ))}
-                    </nav>
-                </div>
+            <div className="border-b border-gray-200 mb-6">
+                <nav className="flex gap-6">
+                    {['details', 'classes'].map((tab) => (
+                        <button
+                            key={tab}
+                            onClick={() => setActiveTab(tab)}
+                            className={`py-4 text-sm font-medium border-b-2 transition-colors ${activeTab === tab
+                                ? 'border-indigo-600 text-indigo-600'
+                                : 'border-transparent text-gray-500 hover:text-gray-700'
+                                }`}
+                        >
+                            {tab.charAt(0).toUpperCase() + tab.slice(1)}
+                        </button>
+                    ))}
+                </nav>
+            </div>
 
-                <div className="p-6">
-                    {activeTab === 'details' && (
-                        <div className="max-w-xl">
-                            <h2 className="text-lg font-semibold mb-4">Personal Details</h2>
-                            <div className="space-y-4">
-                                <div>
-                                    <label className="block text-sm font-medium text-gray-700 mb-1">Full Name</label>
-                                    <input
-                                        type="text"
-                                        value={formData.name}
-                                        onChange={(e) => setFormData(prev => ({ ...prev, name: e.target.value }))}
-                                        className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
+            <div className="">
+                {activeTab === 'details' && (
+                    <div className="max-w-xl">
+                        <h2 className="text-lg font-semibold mb-4">Personal Details</h2>
+                        <div className="space-y-4">
+                            <div>
+                                <label className="block text-sm font-medium text-gray-700 mb-1">Full Name</label>
+                                <input
+                                    type="text"
+                                    value={formData.name}
+                                    onChange={(e) => setFormData(prev => ({ ...prev, name: e.target.value }))}
+                                    className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
+                                />
+                            </div>
+                            <div>
+                                <label className="block text-sm font-medium text-gray-700 mb-1">Email Address</label>
+                                <input
+                                    type="email"
+                                    value={formData.email}
+                                    onChange={(e) => setFormData(prev => ({ ...prev, email: e.target.value }))}
+                                    className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
+                                />
+                            </div>
+                            <div>
+                                <label className="block text-sm font-medium text-gray-700 mb-1">Password (Leave blank to keep current)</label>
+                                <input
+                                    type="password"
+                                    value={formData.password}
+                                    onChange={(e) => setFormData(prev => ({ ...prev, password: e.target.value }))}
+                                    placeholder="Enter new password"
+                                    className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
+                                />
+                            </div>
+                            <div className="flex items-center gap-3">
+                                <button
+                                    type="button"
+                                    role="switch"
+                                    aria-checked={formData.isActive}
+                                    onClick={() => setFormData(prev => ({ ...prev, isActive: !prev.isActive }))}
+                                    className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 ${formData.isActive ? 'bg-indigo-600' : 'bg-gray-200'}`}
+                                >
+                                    <span
+                                        className={`${formData.isActive ? 'translate-x-6' : 'translate-x-1'} inline-block h-4 w-4 transform rounded-full bg-white transition-transform`}
                                     />
-                                </div>
-                                <div>
-                                    <label className="block text-sm font-medium text-gray-700 mb-1">Email Address</label>
-                                    <input
-                                        type="email"
-                                        value={formData.email}
-                                        onChange={(e) => setFormData(prev => ({ ...prev, email: e.target.value }))}
-                                        className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
-                                    />
-                                </div>
-                                <div>
-                                    <label className="block text-sm font-medium text-gray-700 mb-1">Password (Leave blank to keep current)</label>
-                                    <input
-                                        type="password"
-                                        value={formData.password}
-                                        onChange={(e) => setFormData(prev => ({ ...prev, password: e.target.value }))}
-                                        placeholder="Enter new password"
-                                        className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
-                                    />
-                                </div>
-                                <div className="flex items-center gap-3">
-                                    <button
-                                        type="button"
-                                        role="switch"
-                                        aria-checked={formData.isActive}
-                                        onClick={() => setFormData(prev => ({ ...prev, isActive: !prev.isActive }))}
-                                        className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 ${formData.isActive ? 'bg-indigo-600' : 'bg-gray-200'}`}
-                                    >
-                                        <span
-                                            className={`${formData.isActive ? 'translate-x-6' : 'translate-x-1'} inline-block h-4 w-4 transform rounded-full bg-white transition-transform`}
-                                        />
-                                    </button>
-                                    <span className="text-sm font-medium text-gray-700">Account Active</span>
-                                </div>
-                                <div className="pt-4">
-                                    <button
-                                        onClick={() => updateStudentMutation.mutate(formData)}
-                                        disabled={updateStudentMutation.isPending}
-                                        className="bg-indigo-600 text-white px-6 py-2 rounded-lg hover:bg-indigo-700 disabled:opacity-50 transition-colors"
-                                    >
-                                        {updateStudentMutation.isPending ? 'Saving...' : 'Save Changes'}
-                                    </button>
-                                </div>
+                                </button>
+                                <span className="text-sm font-medium text-gray-700">Account Active</span>
+                            </div>
+                            <div className="pt-4">
+                                <button
+                                    onClick={() => updateStudentMutation.mutate(formData)}
+                                    disabled={updateStudentMutation.isPending}
+                                    className="bg-indigo-600 text-white px-6 py-2 rounded-lg hover:bg-indigo-700 disabled:opacity-50 transition-colors"
+                                >
+                                    {updateStudentMutation.isPending ? 'Saving...' : 'Save Changes'}
+                                </button>
                             </div>
                         </div>
-                    )}
+                    </div>
+                )}
 
-                    {activeTab === 'classes' && (
-                        <div>
-                            <div className="flex justify-between items-center mb-6">
-                                <h2 className="text-lg font-semibold">Assigned Classes</h2>
-                            </div>
+                {activeTab === 'classes' && (
+                    <div>
+                        <div className="flex justify-between items-center mb-6">
+                            <h2 className="text-lg font-semibold">Assigned Classes</h2>
+                        </div>
 
-                            {/* Classes List */}
-                            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                                {allClasses?.map((cls: any) => {
+                        {/* Classes List */}
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            {(() => {
+                                const studentEnrolledClass = allClasses?.find((cls: any) =>
+                                    cls.studentIds.some((s: any) => s._id === studentId)
+                                );
+                                const isAlreadyEnrolled = !!studentEnrolledClass;
+
+                                return allClasses?.map((cls: any) => {
                                     const isAssigned = cls.studentIds.some((s: any) => s._id === studentId);
                                     return (
                                         <div key={cls._id} className={`border rounded-lg p-4 flex justify-between items-center ${isAssigned ? 'border-indigo-200 bg-indigo-50' : 'border-gray-200'}`}>
@@ -230,18 +235,23 @@ export default function StudentManagePage() {
                                             ) : (
                                                 <button
                                                     onClick={() => assignClassMutation.mutate(cls._id)}
-                                                    className="text-indigo-600 hover:text-indigo-800 text-sm font-medium bg-white border border-indigo-200 px-3 py-1 rounded"
+                                                    disabled={isAlreadyEnrolled || assignClassMutation.isPending}
+                                                    title={isAlreadyEnrolled ? `Student is already enrolled in ${studentEnrolledClass.name}` : ''}
+                                                    className={`text-sm font-medium border px-3 py-1 rounded transition-colors ${isAlreadyEnrolled
+                                                        ? 'bg-gray-50 text-gray-400 border-gray-200 cursor-not-allowed'
+                                                        : 'text-indigo-600 hover:text-indigo-800 bg-white border-indigo-200'
+                                                        }`}
                                                 >
                                                     Assign
                                                 </button>
                                             )}
                                         </div>
                                     );
-                                })}
-                            </div>
+                                });
+                            })()}
                         </div>
-                    )}
-                </div>
+                    </div>
+                )}
             </div>
         </div>
     );

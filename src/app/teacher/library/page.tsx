@@ -5,6 +5,9 @@ import { useQuery } from '@tanstack/react-query';
 import api from '@/lib/api';
 import { Search, Filter, FileText, Image as ImageIcon, Video as VideoIcon, Link as LinkIcon, File as FileGeneric, MoreVertical, Trash2, Download } from 'lucide-react';
 import FileViewerModal from '@/components/dashboard/FileViewerModal';
+import UploadResourceModal from '@/components/dashboard/UploadResourceModal';
+import { useQueryClient } from '@tanstack/react-query';
+import { Plus } from 'lucide-react';
 
 interface Resource {
     _id: string;
@@ -29,8 +32,10 @@ export default function TeacherLibraryPage() {
     const [activeTab, setActiveTab] = useState('all');
     const [selectedResource, setSelectedResource] = useState<Resource | null>(null);
     const [isModalOpen, setIsModalOpen] = useState(false);
+    const [isUploadModalOpen, setIsUploadModalOpen] = useState(false);
     const [selectedOrganization, setSelectedOrganization] = useState<string>('all');
     const [selectedClass, setSelectedClass] = useState<string>('all');
+    const queryClient = useQueryClient();
 
     const { data: resources, isLoading, error } = useQuery<Resource[]>({
         queryKey: ['teacher-resources'],
@@ -127,18 +132,29 @@ export default function TeacherLibraryPage() {
                     <p className="text-gray-500 mt-1">Manage all your class materials in one place</p>
                 </div>
 
-                {/* Search Bar */}
-                <div className="relative w-full md:w-96">
-                    <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                        <Search className="h-5 w-5 text-gray-400" />
+                {/* Action Buttons */}
+                <div className="flex items-center gap-3">
+                    <button
+                        onClick={() => setIsUploadModalOpen(true)}
+                        className="inline-flex items-center px-4 py-2.5 bg-indigo-600 text-white rounded-xl text-sm font-semibold hover:bg-indigo-700 transition-all shadow-md shadow-indigo-200"
+                    >
+                        <Plus className="w-4 h-4 mr-2" />
+                        Add Resource
+                    </button>
+
+                    {/* Search Bar */}
+                    <div className="relative w-full md:w-96">
+                        <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                            <Search className="h-5 w-5 text-gray-400" />
+                        </div>
+                        <input
+                            type="text"
+                            className="block w-full pl-10 pr-3 py-2.5 border border-gray-200 rounded-xl leading-5 bg-white text-gray-900 placeholder-gray-400 focus:outline-none focus:placeholder-gray-300 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm shadow-sm transition-all"
+                            placeholder="Search resources..."
+                            value={searchQuery}
+                            onChange={(e) => setSearchQuery(e.target.value)}
+                        />
                     </div>
-                    <input
-                        type="text"
-                        className="block w-full pl-10 pr-3 py-2.5 border border-gray-200 rounded-xl leading-5 bg-white text-gray-900 placeholder-gray-400 focus:outline-none focus:placeholder-gray-300 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm shadow-sm transition-all"
-                        placeholder="Search resources..."
-                        value={searchQuery}
-                        onChange={(e) => setSearchQuery(e.target.value)}
-                    />
                 </div>
             </div>
 
@@ -379,6 +395,16 @@ export default function TeacherLibraryPage() {
                 isOpen={isModalOpen}
                 onClose={handleCloseModal}
                 resource={selectedResource}
+            />
+
+            {/* Upload Resource Modal */}
+            <UploadResourceModal
+                isOpen={isUploadModalOpen}
+                onClose={() => setIsUploadModalOpen(false)}
+                classId={selectedClass !== 'all' ? selectedClass : undefined}
+                onSuccess={() => {
+                    queryClient.invalidateQueries({ queryKey: ['teacher-resources'] });
+                }}
             />
         </div>
     );
