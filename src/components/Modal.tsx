@@ -50,7 +50,7 @@ export default function Modal({ isOpen, onClose, title, children, maxWidth = 'ma
     if (!mounted || !isOpen) return null;
 
     const modalContent = (
-        <div className="fixed inset-0 z-[9999] overflow-y-auto">
+        <div className="fixed inset-0 z-[1200] overflow-y-auto">
             {/* Backdrop */}
             <div
                 className="fixed inset-0 bg-black/50 backdrop-blur-sm transition-opacity"

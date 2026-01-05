@@ -169,7 +169,7 @@ export default function AdminClasses() {
                             required
                         >
                             <option value="">Select an organization</option>
-                            {organizations?.map((org: any) => (
+                            {Array.isArray(organizations) && organizations.map((org: any) => (
                                 <option key={org._id} value={org._id}>
                                     {org.name}
                                 </option>

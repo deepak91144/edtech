@@ -26,7 +26,6 @@ import {
 } from '@mui/material';
 import { Loader2, Plus, Edit2, Trash2, Calendar, School } from 'lucide-react';
 import { useToast } from '@/hooks/useToast';
-import { toast } from 'react-hot-toast';
 
 interface FeeStructure {
     _id: string;
@@ -54,7 +53,7 @@ export default function FeeStructuresPage() {
     const [isCreateOpen, setIsCreateOpen] = useState(false);
     const [isEditing, setIsEditing] = useState(false);
     const [editId, setEditId] = useState<string | null>(null);
-    const { showConfirm } = useToast();
+    const { showConfirm, showToast } = useToast();
 
     // Form States
     const [formData, setFormData] = useState({
@@ -131,18 +130,19 @@ export default function FeeStructuresPage() {
 
             if (isEditing && editId) {
                 await api.put(`/fees/structure/${editId}`, payload);
-                toast.success('Fee Structure Updated');
+                showToast('Fee Structure Updated', 'success');
             } else {
                 await api.post('/fees/structure', payload);
-                toast.success('Fee Structure Created');
+                showToast('Fee Structure Created', 'success');
             }
 
             setIsCreateOpen(false);
             resetForm();
             fetchStructures();
-        } catch (error) {
+        } catch (error: any) {
             console.error(error);
-            toast.error('Something went wrong');
+            const errorMessage = error.response?.data?.message || error.response?.data?.errors?.[0]?.msg || 'Something went wrong';
+            showToast(errorMessage, 'error');
         }
     };
 
@@ -172,11 +172,11 @@ export default function FeeStructuresPage() {
             onConfirm: async () => {
                 try {
                     await api.delete(`/fees/structure/${id}`);
-                    toast.success('Fee Structure Deleted');
+                    showToast('Fee Structure Deleted', 'success');
                     fetchStructures();
                 } catch (error) {
                     console.error(error);
-                    toast.error('Failed to delete');
+                    showToast('Failed to delete', 'error');
                 }
             }
         });
