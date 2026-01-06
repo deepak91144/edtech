@@ -29,8 +29,13 @@ export default function AdminStudents() {
         guardianRelationship: ''
     });
 
+    // Filter State
+    const [searchQuery, setSearchQuery] = useState('');
+    const [selectedOrg, setSelectedOrg] = useState('');
+    const [selectedStatus, setSelectedStatus] = useState('');
+
     // Fetch Students from all organizations owned by the org_admin
-    const { data: students, isLoading } = useQuery({
+    const { data: students, isLoading: isStudentsLoading } = useQuery({
         queryKey: ['admin-students'],
         queryFn: async () => {
             const response = await api.get('/admin/students');
@@ -39,13 +44,12 @@ export default function AdminStudents() {
     });
 
     // Fetch Organizations for Dropdown (Admin's organizations)
-    const { data: organizations } = useQuery({
+    const { data: organizations, isLoading: isOrgsLoading } = useQuery({
         queryKey: ['admin-organizations'],
         queryFn: async () => {
             const response = await api.get('/admin/organizations');
             return response.data.organizations;
-        },
-        enabled: isInviteModalOpen
+        }
     });
 
     // Fetch Classes for Selected Organization
@@ -114,6 +118,25 @@ export default function AdminStudents() {
         inviteStudentMutation.mutate(inviteForm);
     };
 
+    // Filter Students Logic
+    const filteredStudents = students?.filter((student: any) => {
+        const matchesSearch =
+            student.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
+            student.email.toLowerCase().includes(searchQuery.toLowerCase());
+
+        const matchesOrg = selectedOrg ? student.organizationId?._id === selectedOrg : true;
+
+        const matchesStatus = selectedStatus
+            ? selectedStatus === 'active'
+                ? student.isActive
+                : !student.isActive
+            : true;
+
+        return matchesSearch && matchesOrg && matchesStatus;
+    });
+
+    const isLoading = isStudentsLoading || isOrgsLoading;
+
     return (
         <div>
             <div className="flex justify-between items-center mb-8">
@@ -136,19 +159,96 @@ export default function AdminStudents() {
                 </button>
             </div>
 
+            {/* Filters */}
+            <div className="bg-white p-4 rounded-lg shadow-sm border border-gray-200 mb-6 flex flex-wrap gap-4 items-center">
+                <div className="w-full sm:w-72">
+                    <div className="relative">
+                        <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                            <svg className="h-5 w-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                            </svg>
+                        </div>
+                        <input
+                            type="text"
+                            placeholder="Search by name or email..."
+                            value={searchQuery}
+                            onChange={(e) => setSearchQuery(e.target.value)}
+                            className="block w-full pl-10 pr-3 py-2 border border-gray-300 rounded-md leading-5 bg-white placeholder-gray-500 focus:outline-none focus:placeholder-gray-400 focus:ring-1 focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
+                        />
+                    </div>
+                </div>
+
+                <div className="w-full sm:w-48">
+                    <select
+                        value={selectedOrg}
+                        onChange={(e) => setSelectedOrg(e.target.value)}
+                        className="block w-full pl-3 pr-10 py-2 text-base border-gray-300 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm rounded-md"
+                    >
+                        <option value="">All Organizations</option>
+                        {organizations?.map((org: any) => (
+                            <option key={org._id} value={org._id}>{org.name}</option>
+                        ))}
+                    </select>
+                </div>
+
+                <div className="w-full sm:w-48">
+                    <select
+                        value={selectedStatus}
+                        onChange={(e) => setSelectedStatus(e.target.value)}
+                        className="block w-full pl-3 pr-10 py-2 text-base border-gray-300 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm rounded-md"
+                    >
+                        <option value="">All Status</option>
+                        <option value="active">Active</option>
+                        <option value="inactive">Inactive</option>
+                    </select>
+                </div>
+
+                {(searchQuery || selectedOrg || selectedStatus) && (
+                    <button
+                        onClick={() => {
+                            setSearchQuery('');
+                            setSelectedOrg('');
+                            setSelectedStatus('');
+                        }}
+                        className="text-sm text-gray-500 hover:text-indigo-600 font-medium"
+                    >
+                        Clear Filters
+                    </button>
+                )}
+            </div>
+
             {isLoading ? (
                 <div className="flex justify-center items-center h-64">
                     <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-indigo-600"></div>
                 </div>
-            ) : !students || students.length === 0 ? (
+            ) : !filteredStudents || filteredStudents.length === 0 ? (
                 <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-12 text-center">
                     <div className="w-16 h-16 bg-indigo-50 rounded-full flex items-center justify-center mx-auto mb-4">
                         <svg className="w-8 h-8 text-indigo-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" />
                         </svg>
                     </div>
-                    <h3 className="text-lg font-semibold text-gray-900 mb-2">No students found</h3>
-                    <p className="text-gray-600 mb-6">Get started by inviting students to your organization.</p>
+                    {students && students.length > 0 ? (
+                        <>
+                            <h3 className="text-lg font-semibold text-gray-900 mb-2">No matching students found</h3>
+                            <p className="text-gray-600 mb-6">Try adjusting your search or filters to find what you're looking for.</p>
+                            <button
+                                onClick={() => {
+                                    setSearchQuery('');
+                                    setSelectedOrg('');
+                                    setSelectedStatus('');
+                                }}
+                                className="text-indigo-600 font-medium hover:text-indigo-800"
+                            >
+                                Clear all filters
+                            </button>
+                        </>
+                    ) : (
+                        <>
+                            <h3 className="text-lg font-semibold text-gray-900 mb-2">No students found</h3>
+                            <p className="text-gray-600 mb-6">Get started by inviting students to your organization.</p>
+                        </>
+                    )}
                 </div>
             ) : (
                 <div className="bg-white shadow-sm rounded-lg border border-gray-200 overflow-hidden">
@@ -164,7 +264,7 @@ export default function AdminStudents() {
                             </tr>
                         </thead>
                         <tbody className="bg-white divide-y divide-gray-200">
-                            {students?.map((student: any) => (
+                            {filteredStudents?.map((student: any) => (
                                 <tr key={student._id} className="hover:bg-gray-50">
                                     <td className="px-6 py-4 whitespace-nowrap">
                                         <div className="text-sm font-medium text-gray-900">{student.name}</div>

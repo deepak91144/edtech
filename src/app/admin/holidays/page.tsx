@@ -8,6 +8,7 @@ import { toast } from 'react-hot-toast';
 import { format } from 'date-fns';
 import { Plus, Trash2, Calendar as CalendarIcon } from 'lucide-react';
 import Modal from '@/components/Modal';
+import ConfirmDialog from '@/components/ConfirmDialog';
 
 interface Holiday {
     _id: string;
@@ -18,6 +19,7 @@ interface Holiday {
         _id: string;
         name: string;
     };
+    academicYear?: string;
 }
 
 interface Organization {
@@ -25,18 +27,40 @@ interface Organization {
     name: string;
 }
 
+// Generate academic years (e.g., "2024-2025", "2025-2026")
+const getAcademicYears = () => {
+    const currentYear = new Date().getFullYear();
+    const years = [];
+    for (let i = -1; i < 3; i++) {
+        years.push(`${currentYear + i}-${currentYear + i + 1}`);
+    }
+    return years;
+};
+
 export default function AdminHolidaysPage() {
     const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
+
+    // Delete Confirmation State
+    const [confirmDialog, setConfirmDialog] = useState<{ isOpen: boolean; holidayId: string | null }>({
+        isOpen: false,
+        holidayId: null
+    });
+
+    const academicYears = getAcademicYears();
+    const currentAcademicYear = `${new Date().getFullYear()}-${new Date().getFullYear() + 1}`; // Default to current
+
     const [newHoliday, setNewHoliday] = useState({
         title: '',
         date: '',
         description: '',
-        organizationId: ''
+        organizationId: '',
+        academicYear: currentAcademicYear
     });
 
     // Filter states
     const [searchTerm, setSearchTerm] = useState('');
     const [filterDate, setFilterDate] = useState('');
+    const [selectedAcademicYear, setSelectedAcademicYear] = useState(currentAcademicYear);
 
     const queryClient = useQueryClient();
 
@@ -51,14 +75,17 @@ export default function AdminHolidaysPage() {
 
     // Fetch Holidays
     const { data: holidays, isLoading } = useQuery<Holiday[]>({
-        queryKey: ['admin-holidays'],
+        queryKey: ['admin-holidays', selectedAcademicYear],
         queryFn: async () => {
-            const response = await api.get('/holidays');
+            const params = new URLSearchParams();
+            if (selectedAcademicYear) params.append('academicYear', selectedAcademicYear);
+
+            const response = await api.get(`/holidays?${params.toString()}`);
             return response.data.holidays;
         }
     });
 
-    // Filtered Holidays
+    // Filtered Holidays (Client-side additional filtering if needed, but mainly server filter for year)
     const filteredHolidays = holidays?.filter(holiday => {
         const matchesSearch = holiday.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
             (holiday.description && holiday.description.toLowerCase().includes(searchTerm.toLowerCase()));
@@ -77,7 +104,7 @@ export default function AdminHolidaysPage() {
             queryClient.invalidateQueries({ queryKey: ['admin-holidays'] });
             toast.success('Holiday created successfully');
             setIsCreateModalOpen(false);
-            setNewHoliday({ title: '', date: '', description: '', organizationId: '' });
+            setNewHoliday({ title: '', date: '', description: '', organizationId: '', academicYear: selectedAcademicYear });
         },
         onError: () => {
             toast.error('Failed to create holiday');
@@ -100,7 +127,7 @@ export default function AdminHolidaysPage() {
 
     const handleSubmit = (e: React.FormEvent) => {
         e.preventDefault();
-        if (!newHoliday.title || !newHoliday.date || !newHoliday.organizationId) {
+        if (!newHoliday.title || !newHoliday.date || !newHoliday.organizationId || !newHoliday.academicYear) {
             toast.error('Please fill in required fields');
             return;
         }
@@ -124,7 +151,20 @@ export default function AdminHolidaysPage() {
             </div>
 
             {/* Filters */}
-            <div className="flex gap-4 items-center bg-white p-4 rounded-xl shadow-sm border border-gray-100">
+            <div className="flex gap-4 items-center bg-white p-4 rounded-xl shadow-sm border border-gray-100 flex-wrap">
+                <div className="w-48">
+                    <label htmlFor="academicYearFilter" className="sr-only">Academic Year</label>
+                    <select
+                        id="academicYearFilter"
+                        value={selectedAcademicYear}
+                        onChange={(e) => setSelectedAcademicYear(e.target.value)}
+                        className="block w-full pl-3 pr-10 py-2 border border-gray-300 rounded-lg focus:ring-1 focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
+                    >
+                        {academicYears.map(year => (
+                            <option key={year} value={year}>{year}</option>
+                        ))}
+                    </select>
+                </div>
                 <div className="flex-1 max-w-sm">
                     <label htmlFor="search" className="sr-only">Search</label>
                     <div className="relative">
@@ -205,11 +245,7 @@ export default function AdminHolidaysPage() {
                                     </td>
                                     <td className="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
                                         <button
-                                            onClick={() => {
-                                                if (confirm('Are you sure you want to delete this holiday?')) {
-                                                    deleteMutation.mutate(holiday._id);
-                                                }
-                                            }}
+                                            onClick={() => setConfirmDialog({ isOpen: true, holidayId: holiday._id })}
                                             className="text-red-600 hover:text-red-900 p-2 hover:bg-red-50 rounded-lg transition-colors"
                                         >
                                             <Trash2 className="w-4 h-4" />
@@ -229,6 +265,23 @@ export default function AdminHolidaysPage() {
                 title="Add New Holiday"
             >
                 <form onSubmit={handleSubmit} className="space-y-4">
+                    <div>
+                        <label className="block text-sm font-medium text-gray-700 mb-1">
+                            Academic Year <span className="text-red-500">*</span>
+                        </label>
+                        <select
+                            required
+                            value={newHoliday.academicYear}
+                            onChange={(e) => setNewHoliday({ ...newHoliday, academicYear: e.target.value })}
+                            className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none transition-all"
+                        >
+                            <option value="">Select Academic Year</option>
+                            {academicYears.map(year => (
+                                <option key={year} value={year}>{year}</option>
+                            ))}
+                        </select>
+                    </div>
+
                     <div>
                         <label className="block text-sm font-medium text-gray-700 mb-1">
                             Organization <span className="text-red-500">*</span>
@@ -304,6 +357,27 @@ export default function AdminHolidaysPage() {
                     </div>
                 </form>
             </Modal>
+
+            {/* Delete Confirmation Dialog */}
+            {confirmDialog.isOpen && (
+                <ConfirmDialog
+                    dialog={{
+                        id: 'holiday-delete',
+                        type: 'danger',
+                        title: 'Delete Holiday',
+                        message: 'Are you sure you want to delete this holiday?',
+                        confirmText: 'Delete',
+                        cancelText: 'Cancel',
+                        onConfirm: () => {
+                            if (confirmDialog.holidayId) {
+                                deleteMutation.mutate(confirmDialog.holidayId);
+                                setConfirmDialog({ isOpen: false, holidayId: null });
+                            }
+                        }
+                    }}
+                    onClose={() => setConfirmDialog({ isOpen: false, holidayId: null })}
+                />
+            )}
         </div>
     );
 }
