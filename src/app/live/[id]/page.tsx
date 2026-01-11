@@ -148,6 +148,35 @@ const PeerTile = ({ peer, isLocal }: { peer: any, isLocal: boolean }) => {
 };
 
 // Main Conference Component
+const ScreenShareDisplay = ({ peerId }: { peerId: string }) => {
+    const videoRef = useRef<HTMLVideoElement>(null);
+    const hmsActions = useHMSActions();
+    const track = useHMSStore(selectScreenShareByPeerID(peerId));
+
+    useEffect(() => {
+        (async () => {
+            if (videoRef.current && track) {
+                if (track.enabled) {
+                    await hmsActions.attachVideo(track.id, videoRef.current);
+                } else {
+                    await hmsActions.detachVideo(track.id, videoRef.current);
+                }
+            }
+        })();
+    }, [track, hmsActions]);
+
+    return (
+        <video
+            ref={videoRef}
+            autoPlay
+            muted
+            playsInline
+            className="w-full h-full object-contain"
+        />
+    );
+};
+
+// Main Conference Component
 const Conference = () => {
     const peers = useHMSStore(selectPeers);
     const hmsActions = useHMSActions();
@@ -221,18 +250,7 @@ const Conference = () => {
                                 We need to SEPARATE them for this layout.
                             */}
                             <div className="w-full h-full relative">
-                                <video
-                                    ref={(el) => {
-                                        if (el) {
-                                            const track = useHMSStore.getState(selectScreenShareByPeerID(screenSharingPeer.id));
-                                            if (track) hmsActions.attachVideo(track.id, el);
-                                        }
-                                    }}
-                                    autoPlay
-                                    muted={true}
-                                    playsInline
-                                    className="w-full h-full object-contain"
-                                />
+                                <ScreenShareDisplay peerId={screenSharingPeer.id} />
                                 <div className="absolute top-4 left-4 bg-blue-600/90 px-3 py-1.5 rounded-lg text-white text-sm font-medium flex items-center gap-2 shadow-lg z-20">
                                     <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />

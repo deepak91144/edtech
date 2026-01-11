@@ -390,7 +390,7 @@ export default function FeeStructuresPage() {
 
                     <FormControl fullWidth>
                         <InputLabel>Classes</InputLabel>
-                        <Select
+                        <Select<string[]>
                             multiple
                             value={formData.classIds}
                             onChange={(e: SelectChangeEvent<typeof formData.classIds>) => {

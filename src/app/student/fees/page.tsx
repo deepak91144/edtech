@@ -57,7 +57,7 @@ export default function StudentFeesPage() {
 
     const handlePayMock = async (fee: Fee) => {
         const due = fee.amount - fee.paidAmount;
-        if (confirm(`Proceed to pay $${due} for ${fee.feeStructureId.name}? (Mock Payment)`)) {
+        if (confirm(`Proceed to pay $${due} for ${fee.feeStructureId?.name || fee.name}? (Mock Payment)`)) {
             try {
                 await api.post('/fees/payment', {
                     studentFeeId: fee._id,

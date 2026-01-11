@@ -120,7 +120,7 @@ export default function StudentClassDetailPage() {
                 <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-8">
                     <ForumList
                         classId={classId}
-                        user={user ? { _id: user.id || user._id, role: user.role, name: user.name } : null}
+                        user={user ? { _id: user.id, role: user.role, name: user.name } : null}
                     />
                 </div>
             ) : (
